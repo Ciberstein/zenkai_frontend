@@ -72,7 +72,11 @@ export const EpisodesPage = () => {
   // Trae la lista de episodios. Solo crea las fichas: los videos se suben despues.
   const sync = async () => {
     setSyncing(true);
-    await api.post(`${API_ROUTES.ADMIN}/anime/${id}/episodes/sync`);
+
+    try {
+      await api.post(`${API_ROUTES.ADMIN}/anime/${id}/episodes/sync`);
+    } catch { /* Jikan caido o limite de peticiones: el boton vuelve a estar disponible */ }
+
     setSyncing(false);
     load();
   };
