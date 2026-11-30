@@ -16,6 +16,7 @@ import SegmentDialog from './partials/SegmentDialog'
 import SubtitleDialog from './partials/SubtitleDialog'
 import UploadDialog from './partials/UploadDialog'
 import EpisodeCreateDialog from './partials/EpisodeCreateDialog'
+import EpisodeEditDialog from './partials/EpisodeEditDialog'
 import BatchUploadDialog from './partials/BatchUploadDialog'
 
 // Series largas (cientos de episodios): se pintan por tandas.
@@ -42,6 +43,7 @@ export const EpisodesPage = () => {
   const [dropped, setDropped] = React.useState(null);
   const [batching, setBatching] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
+  const [editing, setEditing] = React.useState(null);
   const [syncing, setSyncing] = React.useState(false);
   const [filter, setFilter] = React.useState('all');
   const [limit, setLimit] = React.useState(PAGE);
@@ -204,6 +206,7 @@ export const EpisodesPage = () => {
                 open={opened.has(episode.id)}
                 onToggle={toggle}
                 onUpload={openUpload}
+                onEdit={setEditing}
                 onSource={setSelected}
                 onSubtitle={setSubtitling}
                 onAudio={setDubbing}
@@ -244,6 +247,15 @@ export const EpisodesPage = () => {
           open
           onClose={() => setCreating(false)}
           onCreated={load}
+        />
+      )}
+
+      {editing && (
+        <EpisodeEditDialog
+          episode={editing}
+          open
+          onClose={() => setEditing(null)}
+          onSaved={load}
         />
       )}
 

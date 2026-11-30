@@ -42,7 +42,7 @@ const metaOf = (episode) => [
 // que se despliega, asi la lista se lee de un vistazo aunque haya cientos de episodios.
 const EpisodeRow = ({
   episode, open, onToggle,
-  onUpload, onSource, onSubtitle, onAudio, onSegment, onChanged,
+  onUpload, onEdit, onSource, onSubtitle, onAudio, onSegment, onChanged,
   onRemoveSource, onRemoveSubtitle,
   onRetry, onDiscard,
 }) => {
@@ -157,6 +157,13 @@ const EpisodeRow = ({
                 'data-closed:scale-95 data-closed:opacity-0',
               )}
             >
+              <MenuItem>
+                <button type="button" className={MENU_ITEM} onClick={() => onEdit(episode)}>
+                  <Icon name="pencil" className="size-4.5 text-muted" />
+                  Editar título y fecha
+                </button>
+              </MenuItem>
+
               <MenuItem>
                 <button type="button" className={MENU_ITEM} onClick={() => onSource(episode)}>
                   <Icon name="plus" className="size-4.5 text-muted" />
