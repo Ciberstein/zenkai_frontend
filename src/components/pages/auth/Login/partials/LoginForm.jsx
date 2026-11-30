@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { Button, Input } from '../../../../material'
 import auth_service from '../../../../../services/auth.services'
 import { takeReturn } from '../../../../../utils/returnTo'
+import DemoAccess from './DemoAccess'
 
 const LoginForm = ({ onPending, notice = null }) => {
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm();
   const [error, setError] = React.useState(null);
 
   const { t } = useTranslation();
@@ -33,7 +34,14 @@ const LoginForm = ({ onPending, notice = null }) => {
     }
   };
 
+  // Pasa los datos de la cuenta de prueba al formulario, sin tener que copiarlos a mano.
+  const fillDemo = ({ username, password }) => {
+    setValue('identifier', username, { shouldValidate: true });
+    setValue('password', password, { shouldValidate: true });
+  };
+
   return (
+    <>
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {notice && !error && (
         <p role="status" className="border border-line bg-surface px-4 py-3 text-sm text-fg">{notice}</p>
@@ -64,6 +72,9 @@ const LoginForm = ({ onPending, notice = null }) => {
         {t('Login')}
       </Button>
     </form>
+
+    <DemoAccess onUse={fillDemo} />
+    </>
   )
 }
 
