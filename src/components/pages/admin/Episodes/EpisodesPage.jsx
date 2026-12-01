@@ -116,9 +116,11 @@ export const EpisodesPage = () => {
     load();
   }, [load]);
 
-  const removeSubtitle = React.useCallback(async (subtitleId) => {
-    await api.delete(`${API_ROUTES.ADMIN}/anime/subtitles/${subtitleId}`);
+  // `all`: quita tambien las pistas equivalentes de los demas episodios del anime.
+  const removeSubtitle = React.useCallback(async (subtitleId, all = false) => {
+    const res = await api.delete(`${API_ROUTES.ADMIN}/anime/subtitles/${subtitleId}`, { params: all ? { all: true } : undefined });
     load();
+    return res.data;
   }, [load]);
 
   const retryUpload = React.useCallback(async (uploadId) => {

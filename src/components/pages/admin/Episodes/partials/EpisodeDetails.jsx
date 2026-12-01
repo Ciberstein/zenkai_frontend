@@ -1,6 +1,7 @@
 import React from 'react'
 import clsx from 'clsx'
 import Icon from '../../../../shared/Icon'
+import { Checkbox } from '../../../../material'
 import segmentsApi from '../../../../../services/segments.services'
 import uploads from '../../../../../services/uploads.services'
 import { audioLabel } from '../../../../../utils/player.util'
@@ -50,6 +51,34 @@ const Tag = ({ tone = 'plain', children }) => (
   </span>
 )
 
+// «Aplicar a todos los episodios de este anime», en los formularios de edición.
+const ApplyAll = ({ checked, onChange }) => (
+  <Checkbox
+    className="basis-full"
+    label="Aplicar también al resto de episodios de este anime"
+    checked={checked}
+    onChange={(event) => onChange(event.target.checked)}
+  />
+)
+
+// Confirmación en la propia fila al quitar una pista: solo de este episodio o de todos los del anime.
+const RemoveChoice = ({ name, busy, onThis, onAll, onCancel }) => (
+  <div className="flex flex-wrap items-center gap-2">
+    <span className="text-sm font-semibold">¿Quitar «{name}»?</span>
+    <Action disabled={busy} onClick={onThis}>Solo este episodio</Action>
+    <Action accent disabled={busy} onClick={onAll}>En todos los episodios</Action>
+    <Action disabled={busy} onClick={onCancel}>Cancelar</Action>
+  </div>
+)
+
+// Lo que dice el aviso tras aplicar un cambio al resto de episodios.
+const allNote = ({ applied = 0, skipped = 0 }) => {
+  if (!applied && !skipped) return 'No había otros episodios con esa pista.';
+
+  const done = `Aplicado también en ${applied} ${applied === 1 ? 'episodio' : 'episodios'}`;
+  return skipped ? `${done}. ${skipped} se omitieron (ya había otra pista con ese nombre o idioma).` : `${done}.`;
+};
+
 // Una sección del panel: cabecera con título, recuento y acciones, y debajo sus filas.
 const Card = ({ title, count, actions = null, notice = null, empty, list = 'divide-y divide-line', children }) => (
   <section className="flex flex-col border border-line bg-surface">
@@ -91,8 +120,10 @@ const AudioCard = ({ episodeId, tracks, error, setError, load }) => {
     }
   };
 
-  // Edición del nombre en la propia fila: { dir, value }
+  // Edición del nombre en la propia fila: { dir, value, lang, all }
   const [editing, setEditing] = React.useState(null);
+  const [removing, setRemoving] = React.useState(null);   // dir del audio que se va a quitar
+  const [note, setNote] = React.useState(null);
   const [saving, setSaving] = React.useState(false);
 
   const rename = async (event) => {
@@ -100,7 +131,8 @@ const AudioCard = ({ episodeId, tracks, error, setError, load }) => {
     setSaving(true);
 
     try {
-      await uploads.renameAudio(episodeId, editing.dir, editing.value.trim(), editing.lang.trim());
+      const result = await uploads.renameAudio(episodeId, editing.dir, editing.value.trim(), editing.lang.trim(), editing.all);
+      setNote(editing.all ? allNote(result) : null);
       setEditing(null);
       setError(null);
       load();
@@ -111,25 +143,38 @@ const AudioCard = ({ episodeId, tracks, error, setError, load }) => {
     }
   };
 
-  const remove = async (track) => {
-    const name = audioLabel(track, track.lang ?? track.dir);
-    if (!window.confirm(`¿Quitar el audio "${name}" (${track.dir}) del episodio? Se borra también del bucket.`)) return;
+  // Se borra también del bucket; con `all`, el audio equivalente de los demás episodios.
+  const remove = async (track, all) => {
+    setSaving(true);
 
     try {
-      await uploads.removeAudio(episodeId, track.dir);
+      const result = await uploads.removeAudio(episodeId, track.dir, all);
+      setNote(all ? allNote(result) : null);
+      setRemoving(null);
+      setError(null);
       load();
     } catch (err) {
       setError(err.response?.data?.message ?? err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <Card title="Audios" count={tracks?.length ?? 0} list="max-h-[32rem] divide-y divide-line overflow-y-auto" notice={error} empty={error ? 'No se pudieron leer los audios.' : tracks ? 'Ninguno.' : 'Cargando…'}>
+    <Card title="Audios" count={tracks?.length ?? 0} list="max-h-[32rem] divide-y divide-line overflow-y-auto" notice={error ?? note} empty={error ? 'No se pudieron leer los audios.' : tracks ? 'Ninguno.' : 'Cargando…'}>
       {(tracks ?? []).map((track) => (
         <Row
           key={track.dir}
-          title={editing?.dir === track.dir ? (
-            <form onSubmit={rename} className="flex items-center gap-2">
+          title={removing === track.dir ? (
+            <RemoveChoice
+              name={audioLabel(track, track.lang ?? track.dir)}
+              busy={saving}
+              onThis={() => remove(track, false)}
+              onAll={() => remove(track, true)}
+              onCancel={() => setRemoving(null)}
+            />
+          ) : editing?.dir === track.dir ? (
+            <form onSubmit={rename} className="flex flex-wrap items-center gap-2">
               <input
                 autoFocus
                 value={editing.value}
@@ -151,14 +196,15 @@ const AudioCard = ({ episodeId, tracks, error, setError, load }) => {
               />
               <Action type="submit" accent disabled={saving || !/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(editing.lang.trim())}>{saving ? 'Guardando…' : 'Guardar'}</Action>
               <Action onClick={() => setEditing(null)}>Cancelar</Action>
+              <ApplyAll checked={editing.all} onChange={(all) => setEditing({ ...editing, all })} />
             </form>
           ) : audioLabel(track, track.lang ?? track.dir)}
           meta={<><span>{track.dir}</span>{track.default && <Tag tone="accent">Por defecto</Tag>}</>}
-          actions={editing?.dir === track.dir ? null : (
+          actions={editing?.dir === track.dir || removing === track.dir ? null : (
             <>
-              <Action onClick={() => setEditing({ dir: track.dir, value: track.name ?? '', lang: track.lang ?? '' })}>Renombrar</Action>
+              <Action onClick={() => { setNote(null); setEditing({ dir: track.dir, value: track.name ?? '', lang: track.lang ?? '', all: false }); }}>Renombrar</Action>
               {!track.default && <Action onClick={() => makeDefault(track)}>Predeterminar</Action>}
-              {tracks.length > 1 && <RemoveButton label={`Quitar el audio ${track.dir}`} onClick={() => remove(track)} />}
+              {tracks.length > 1 && <RemoveButton label={`Quitar el audio ${track.dir}`} onClick={() => { setNote(null); setRemoving(track.dir); }} />}
             </>
           )}
         />
@@ -242,18 +288,23 @@ const FIELD = 'h-8 min-w-0 border border-line bg-surface-2 px-2 text-sm outline-
 
 const SubtitleCard = ({ subtitles, onChanged, onRemove }) => {
 
-  // Edición en la propia fila: { id, label, language }
+  // Edición en la propia fila: { id, label, language, all }
   const [editing, setEditing] = React.useState(null);
+  const [removing, setRemoving] = React.useState(null);   // id de la pista que se va a quitar
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState(null);
+  const [note, setNote] = React.useState(null);
 
-  const run = async (action) => {
+  // `describe` convierte la respuesta en un aviso («Aplicado también en 11 episodios»).
+  const run = async (action, describe = null) => {
     setSaving(true);
 
     try {
-      await action();
+      const result = await action();
       setEditing(null);
+      setRemoving(null);
       setError(null);
+      setNote(describe ? describe(result) : null);
       onChanged();
     } catch (err) {
       setError(err.response?.data?.message ?? err.message);
@@ -264,19 +315,34 @@ const SubtitleCard = ({ subtitles, onChanged, onRemove }) => {
 
   const save = (event) => {
     event.preventDefault();
-    run(() => uploads.updateSubtitle(editing.id, { label: editing.label.trim(), language: editing.language.trim().toLowerCase() }));
+    const { id, all } = editing;
+
+    run(
+      () => uploads.updateSubtitle(id, { label: editing.label.trim(), language: editing.language.trim().toLowerCase(), ...(all ? { applyToAll: true } : {}) }),
+      all ? allNote : null,
+    );
   };
+
+  const remove = (subtitle, all) => run(() => onRemove(subtitle.id, all), all ? allNote : null);
 
   return (
     <Card
       title="Subtítulos"
       count={subtitles.length}
       list="grid max-h-[32rem] gap-px overflow-y-auto bg-line lg:grid-cols-2"
-      notice={error} empty="Ninguno. Se añaden al subir el video o con «Añadir subtítulos».">
+      notice={error ?? note} empty="Ninguno. Se añaden al subir el video o con «Añadir subtítulos».">
       {subtitles.map((subtitle) => (
         <Row
           key={subtitle.id}
-          title={editing?.id === subtitle.id ? (
+          title={removing === subtitle.id ? (
+            <RemoveChoice
+              name={subtitle.label}
+              busy={saving}
+              onThis={() => remove(subtitle, false)}
+              onAll={() => remove(subtitle, true)}
+              onCancel={() => setRemoving(null)}
+            />
+          ) : editing?.id === subtitle.id ? (
             <form onSubmit={save} className="flex flex-wrap items-center gap-2">
               <input
                 autoFocus
@@ -298,14 +364,15 @@ const SubtitleCard = ({ subtitles, onChanged, onRemove }) => {
               />
               <Action type="submit" accent disabled={saving || !editing.label.trim() || !LANG.test(editing.language.trim())}>{saving ? 'Guardando…' : 'Guardar'}</Action>
               <Action onClick={() => setEditing(null)}>Cancelar</Action>
+              <ApplyAll checked={editing.all} onChange={(all) => setEditing({ ...editing, all })} />
             </form>
           ) : subtitle.label}
           meta={<><span>{subtitle.language}</span>{subtitle.default && <Tag tone="accent">Por defecto</Tag>}</>}
-          actions={editing?.id === subtitle.id ? null : (
+          actions={editing?.id === subtitle.id || removing === subtitle.id ? null : (
             <>
-              <Action onClick={() => setEditing({ id: subtitle.id, label: subtitle.label, language: subtitle.language })}>Editar</Action>
+              <Action onClick={() => { setNote(null); setEditing({ id: subtitle.id, label: subtitle.label, language: subtitle.language, all: false }); }}>Editar</Action>
               {!subtitle.default && <Action disabled={saving} onClick={() => run(() => uploads.updateSubtitle(subtitle.id, { default: true }))}>Predeterminar</Action>}
-              <RemoveButton label={`Quitar los subtítulos ${subtitle.label}`} onClick={() => onRemove(subtitle.id)} />
+              <RemoveButton label={`Quitar los subtítulos ${subtitle.label}`} onClick={() => { setNote(null); setRemoving(subtitle.id); }} />
             </>
           )}
         />

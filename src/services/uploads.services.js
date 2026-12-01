@@ -122,7 +122,7 @@ const uploads = {
     { params: { ...params, filename: file.name }, headers: { 'Content-Type': 'application/octet-stream' } },
   ).then((res) => res.data),
 
-  // Editar una pista de subtitulos: { label?, language?, default? }.
+  // Editar una pista de subtitulos: { label?, language?, default?, applyToAll? }.
   updateSubtitle: (id, body) => api.patch(`${base}/subtitles/${id}`, body).then((res) => res.data),
 
   // Otro audio (doblaje) para un episodio ya publicado: se sube el archivo y el worker lo suma.
@@ -130,8 +130,9 @@ const uploads = {
   // Audios que tiene publicado el episodio y quitar uno (p. ej. un doblaje de mas).
   audio: (episodeId) => api.get(`${base}/episodes/${episodeId}/audio`).then((res) => res.data),
   defaultAudio: (episodeId, dir) => api.put(`${base}/episodes/${episodeId}/audio/${dir}/default`).then((res) => res.data),
-  renameAudio: (episodeId, dir, name, lang) => api.patch(`${base}/episodes/${episodeId}/audio/${dir}`, { name, ...(lang ? { lang } : {}) }).then((res) => res.data),
-  removeAudio: (episodeId, dir) => api.delete(`${base}/episodes/${episodeId}/audio/${dir}`).then((res) => res.data),
+  // `all`: el mismo cambio en el audio equivalente (mismo idioma) de los demas episodios del anime.
+  renameAudio: (episodeId, dir, name, lang, all = false) => api.patch(`${base}/episodes/${episodeId}/audio/${dir}`, { name, ...(lang ? { lang } : {}), ...(all ? { applyToAll: true } : {}) }).then((res) => res.data),
+  removeAudio: (episodeId, dir, all = false) => api.delete(`${base}/episodes/${episodeId}/audio/${dir}`, { params: all ? { all: true } : undefined }).then((res) => res.data),
   put,
 };
 
