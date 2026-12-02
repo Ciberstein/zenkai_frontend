@@ -64,8 +64,9 @@ const mediaFor = ({ source, isHls, subtitles, cors, title, subtitle, image }) =>
 // Pistas de audio y de subtitulos que tiene el receptor, y cuales suenan ahora. Las de audio las
 // saca el propio receptor del manifiesto HLS; las de texto son los .vtt que se le mandaron.
 const readTracks = (remotePlayer, session) => {
-  const list = remotePlayer.mediaInfo?.tracks ?? [];
-  const active = session?.getMediaSession()?.activeTrackIds ?? [];
+  const mediaSession = session?.getMediaSession();
+  const list = mediaSession?.media?.tracks ?? remotePlayer.mediaInfo?.tracks ?? [];
+  const active = mediaSession?.activeTrackIds ?? [];
 
   const pick = (type) => list
     .filter((track) => track.type === type)
@@ -141,6 +142,18 @@ const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, tit
 
     loadedUrl.current = current.source.url;
     setCasting(true);
+
+    // La TV descubre las pistas de audio al leer el manifiesto y avisa despues de cargar: se escucha
+    // la sesion de medios para recogerlas cuando lleguen.
+    const mediaSession = session.getMediaSession();
+    const refresh = () => {
+      const found = readTracks(player.current, session);
+      console.info('[cast] pistas en la TV', found);
+      setTracks(found);
+    };
+
+    mediaSession?.addUpdateListener(refresh);
+    refresh();
   }, [video]);
 
   React.useEffect(() => {
