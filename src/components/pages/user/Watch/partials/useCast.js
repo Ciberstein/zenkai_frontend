@@ -61,6 +61,19 @@ const mediaFor = ({ source, isHls, subtitles, cors, title, subtitle, image }) =>
   return { media, list };
 };
 
+// Pistas de audio y de subtitulos que tiene el receptor, y cuales suenan ahora. Las de audio las
+// saca el propio receptor del manifiesto HLS; las de texto son los .vtt que se le mandaron.
+const readTracks = (remotePlayer, session) => {
+  const list = remotePlayer.mediaInfo?.tracks ?? [];
+  const active = session?.getMediaSession()?.activeTrackIds ?? [];
+
+  const pick = (type) => list
+    .filter((track) => track.type === type)
+    .map((track) => ({ id: track.trackId, label: track.name || track.language || `Pista ${track.trackId}`, language: track.language ?? null }));
+
+  return { audio: pick('AUDIO'), text: pick('TEXT'), active };
+};
+
 const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, title, subtitle, image }) => {
 
   const [kind, setKind] = React.useState(null);             // 'airplay' | 'cast' | null
@@ -69,6 +82,7 @@ const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, tit
   const [device, setDevice] = React.useState(null);
   const [remote, setRemote] = React.useState({ paused: false, time: 0, duration: 0, state: 'IDLE' });
   const [error, setError] = React.useState(null);
+  const [tracks, setTracks] = React.useState({ audio: [], text: [], active: [] });
 
   // Ultimo valor de lo que hace falta al cargar, sin reiniciar los escuchas del SDK.
   const live = React.useRef({});
@@ -180,6 +194,8 @@ const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, tit
           duration: remotePlayer.duration,
           state: remotePlayer.playerState ?? 'IDLE',
         });
+
+        setTracks(readTracks(remotePlayer, context.getCurrentSession()));
       };
 
       // Al cortar la transmision el video local sigue donde iba la TV.
@@ -272,10 +288,25 @@ const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, tit
 
   const seekBy = (delta) => seekTo((player.current?.currentTime ?? 0) + delta);
 
+  // Cambia el audio o los subtitulos en la TV: `type` es 'audio' o 'text'; `id` null apaga (solo texto).
+  const chooseTrack = (type, id) => {
+    const mediaSession = window.cast?.framework?.CastContext.getInstance().getCurrentSession()?.getMediaSession();
+    if (!mediaSession) return;
+
+    const same = new Set(tracks[type].map((track) => track.id));
+    const active = [...tracks.active.filter((value) => !same.has(value)), ...(id == null ? [] : [id])];
+
+    mediaSession.editTracksInfo(
+      new window.chrome.cast.media.EditTracksInfoRequest(active),
+      () => setTracks((current) => ({ ...current, active })),
+      () => setError('La TV no pudo cambiar la pista.'),
+    );
+  };
+
   // Con Cast el panel propio lleva el control; con AirPlay el video local sigue mandando.
   const remoteControl = kind === 'cast' && casting;
 
-  return { kind, available, casting, remoteControl, device, remote, error, timeRef, request, stop, toggle, seekTo, seekBy };
+  return { kind, available, casting, remoteControl, device, remote, error, tracks, timeRef, request, stop, toggle, seekTo, seekBy, chooseTrack };
 };
 
 export default useCast;

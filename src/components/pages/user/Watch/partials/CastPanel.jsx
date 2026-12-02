@@ -6,6 +6,37 @@ import { IconButton } from './PlayerControls'
 
 // ─── CastPanel ────────────────────────────────────────────────────────────────
 
+// Una fila de opciones (audio o subtitulos). Con `offLabel` se puede apagar la pista.
+const Pill = ({ on, children, onClick }) => (
+  <button
+    type="button"
+    aria-pressed={on}
+    onClick={onClick}
+    className={`cursor-pointer border px-3 py-1.5 text-sm font-semibold transition-colors ${on ? 'border-accent bg-accent text-accent-fg' : 'border-white/20 bg-white/8 text-white hover:bg-white/16'}`}
+  >
+    {children}
+  </button>
+)
+
+const TrackPicker = ({ label, options, active, offLabel = null, onPick }) => {
+
+  const current = options.find((option) => active.includes(option.id));
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-white/60">{label}</p>
+
+      <div className="flex flex-wrap justify-center gap-2">
+        {offLabel && <Pill on={!current} onClick={() => onPick(null)}>{offLabel}</Pill>}
+
+        {options.map((option) => (
+          <Pill key={option.id} on={current?.id === option.id} onClick={() => onPick(option.id)}>{option.label}</Pill>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // Lo que se ve en el telefono o el PC mientras el video suena en la TV (Google Cast): el video local
 // esta pausado y estos controles manejan el reproductor remoto.
 const CastPanel = ({ cast, seriesTitle, episodeLabel, image = null, onClose, onPrev, onNext }) => {
@@ -75,6 +106,30 @@ const CastPanel = ({ cast, seriesTitle, episodeLabel, image = null, onClose, onP
             <Icon name="next" className="size-6" />
           </IconButton>
         </div>
+
+        {/* Audio y subtitulos: los que ofrece el receptor de la TV */}
+        {(cast.tracks.audio.length > 1 || cast.tracks.text.length > 0) && (
+          <div className="flex w-full flex-col gap-4">
+            {cast.tracks.audio.length > 1 && (
+              <TrackPicker
+                label="Audio"
+                options={cast.tracks.audio}
+                active={cast.tracks.active}
+                onPick={(id) => cast.chooseTrack('audio', id)}
+              />
+            )}
+
+            {cast.tracks.text.length > 0 && (
+              <TrackPicker
+                label="Subtítulos"
+                options={cast.tracks.text}
+                active={cast.tracks.active}
+                offLabel="Sin subtítulos"
+                onPick={(id) => cast.chooseTrack('text', id)}
+              />
+            )}
+          </div>
+        )}
 
         <button
           type="button"
