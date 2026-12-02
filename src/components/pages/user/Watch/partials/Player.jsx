@@ -134,7 +134,7 @@ const Player = ({
 
   // Transmitir a la TV (AirPlay o Google Cast).
   const cast = useCast({
-    video, mediaKey, source, isHls, subtitles, audio, caption, cors,
+    video, mediaKey, source, isHls, episodeId: episode?.id, subtitles, audio, caption, cors,
     title: seriesTitle, subtitle: episodeLabel, image: episode?.thumbnail ?? null,
   });
 
@@ -219,7 +219,7 @@ const Player = ({
     hls.current = instance;
 
     const syncAudio = () => setAudio({
-      tracks: instance.audioTracks.map((track, index) => ({ key: String(index), label: audioLabel(track, `Pista ${index + 1}`), lang: track.lang })),
+      tracks: instance.audioTracks.map((track, index) => ({ key: String(index), label: audioLabel(track, `Pista ${index + 1}`), lang: track.lang, dir: track.url?.split('/').slice(-2, -1)[0] ?? null })),
       current: String(instance.audioTrack),
     });
 
