@@ -6,13 +6,11 @@
 //
 // `player` y `controller` son refs al RemotePlayer y su controlador (llegan cuando carga el SDK).
 
-const PLAYING = new Set(['PLAYING', 'PAUSED']);
-
 // Al empezar a transmitir los controles fijan el volumen guardado del navegador: eso no debe tocar el
 // de la TV, que es de la sala. Solo cuenta lo que se mueve despues.
 const SETTLE_MS = 600;
 
-const createRemoteVideo = ({ player, controller }) => {
+const createRemoteVideo = ({ player, controller, local }) => {
 
   const target = new EventTarget();
   const emit = (name) => target.dispatchEvent(new Event(name));
@@ -45,7 +43,8 @@ const createRemoteVideo = ({ player, controller }) => {
     get duration() { return snap.duration > 0 ? snap.duration : NaN; },
     get paused() { return snap.paused; },
     get ended() { return snap.finished; },
-    get readyState() { return PLAYING.has(snap.state) ? 4 : 0; },
+    // Siempre listo: el "cargando" de la TV no se muestra en el reproductor.
+    get readyState() { return 4; },
 
     get volume() { return snap.volume; },
     set volume(value) {
@@ -86,7 +85,7 @@ const createRemoteVideo = ({ player, controller }) => {
     activate: () => { snap.activatedAt = performance.now(); },
 
     // Pone al dia la foto de la TV y avisa de lo que cambio, como haria un <video>.
-    update: (finished = false) => {
+    update: (finished = snap.finished) => {
       const remote = player.current;
       if (!remote) return;
 
@@ -94,9 +93,11 @@ const createRemoteVideo = ({ player, controller }) => {
 
       snap.time = remote.currentTime ?? 0;
       snap.at = performance.now();
-      snap.duration = remote.duration ?? 0;
+      // La TV a veces no da la duracion: se usa la del video local, que lee el mismo manifiesto.
+      const known = remote.duration || local.current?.duration;
+      snap.duration = Number.isFinite(known) ? known : 0;
       snap.state = remote.playerState ?? 'IDLE';
-      snap.paused = Boolean(remote.isPaused) || snap.state === 'IDLE';
+      snap.paused = Boolean(remote.isPaused);
       snap.finished = finished;
       snap.volume = remote.volumeLevel ?? 1;
       snap.muted = Boolean(remote.isMuted);
@@ -105,9 +106,8 @@ const createRemoteVideo = ({ player, controller }) => {
       if (snap.volume !== before.volume || snap.muted !== before.muted) emit('volumechange');
 
       if (snap.state !== before.state || snap.paused !== before.paused) {
-        if (snap.state === 'BUFFERING') emit('waiting');
-        else if (snap.state === 'PLAYING') { emit('play'); emit('playing'); }
-        else if (snap.paused) emit('pause');
+        if (snap.paused) emit('pause');
+        else { emit('play'); emit('playing'); }
       }
 
       if (snap.finished && !before.finished) emit('ended');

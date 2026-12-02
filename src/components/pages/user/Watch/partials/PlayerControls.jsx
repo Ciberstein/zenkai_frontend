@@ -94,6 +94,7 @@ const PlayerControls = ({
   segments = [],
   sources = [], source = null, onSource = () => {},
   topActions = null,
+  remote = false,   // suena en la TV: el volumen es el de la TV y no se maneja desde aqui
 }) => {
 
   const [playing, setPlaying] = React.useState(false);
@@ -371,7 +372,7 @@ const PlayerControls = ({
 
   const changeVolume = (value) => {
     const node = video.current;
-    if (!node) return;
+    if (!node || remote) return;
 
     const next = clamp(value, 0, 1);
     node.volume = next;
@@ -382,7 +383,7 @@ const PlayerControls = ({
 
   const toggleMute = () => {
     const node = video.current;
-    if (!node) return;
+    if (!node || remote) return;
 
     node.muted = !node.muted;
     if (!node.muted && node.volume === 0) node.volume = 0.5;
@@ -439,7 +440,7 @@ const PlayerControls = ({
   };
 
   // Pantalla sobre pantalla: el video sale a una ventana flotante. Solo donde el navegador lo ofrece.
-  const canPip = typeof document !== 'undefined' && Boolean(document.pictureInPictureEnabled);
+  const canPip = !remote && typeof document !== 'undefined' && Boolean(document.pictureInPictureEnabled);
 
   const togglePip = () => {
     const node = video.current;
@@ -853,7 +854,7 @@ const PlayerControls = ({
         {/* Botones: el transporte va centrado, con el play en medio */}
         <div className="relative mt-1.5 flex h-14 items-center justify-between sm:mt-4 sm:h-20">
           <div className="flex items-center">
-            <div className="group/volume hidden items-center sm:flex">
+            <div className={clsx('group/volume hidden items-center', !remote && 'sm:flex')}>
               <IconButton box="size-12" label={muted ? 'Activar sonido (m)' : 'Silenciar (m)'} onClick={toggleMute}>
                 <Icon name={volumeIcon} className="size-7" />
               </IconButton>

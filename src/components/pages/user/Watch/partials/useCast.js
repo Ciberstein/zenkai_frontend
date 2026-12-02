@@ -102,7 +102,7 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
   const controller = React.useRef(null);   // cast.framework.RemotePlayerController
 
   // La TV vista como un <video>: es lo que manejan los controles del reproductor mientras se transmite.
-  const [remoteVideo] = React.useState(() => createRemoteVideo({ player, controller }));
+  const [remoteVideo] = React.useState(() => createRemoteVideo({ player, controller, local: video }));
   const remoteRef = React.useMemo(() => ({ current: remoteVideo.video }), [remoteVideo]);
   const loadedUrl = React.useRef(null);
 
@@ -304,6 +304,15 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
 
     return () => { live_ = false; cleanup(); };
   }, [load, video, tracksNow, remoteVideo]);
+
+  // El SDK no avisa de todos los cambios (pausa, duracion): mientras se transmite se vuelve a leer
+  // la TV cada medio segundo, para que los controles no se queden con un estado viejo.
+  React.useEffect(() => {
+    if (!casting || kind !== 'cast') return;
+
+    const timer = setInterval(() => remoteVideo.update(), 500);
+    return () => clearInterval(timer);
+  }, [casting, kind, remoteVideo]);
 
   // Otro episodio (o servidor) mientras se transmite: la TV pasa al nuevo, sin cortar la sesion.
   React.useEffect(() => {
