@@ -7,6 +7,7 @@ import PageHeader from '../../../shared/PageHeader'
 import ProfileForm from './partials/ProfileForm'
 import PasswordForm from './partials/PasswordForm'
 import PlayerForm from './partials/PlayerForm'
+import NotificationsForm from './partials/NotificationsForm'
 
 export const SettingsPage = () => {
 
@@ -27,6 +28,7 @@ export const SettingsPage = () => {
           items={[
             { value: 'profile', label: t('Profile') },
             { value: 'player', label: 'Reproductor' },
+            { value: 'notifications', label: 'Avisos' },
             { value: 'security', label: 'Seguridad' },
           ]}
         />
@@ -34,6 +36,7 @@ export const SettingsPage = () => {
 
       {tab === 'profile' && <ProfileForm />}
       {tab === 'player' && <PlayerForm />}
+      {tab === 'notifications' && <NotificationsForm />}
       {tab === 'security' && <PasswordForm />}
     </div>
   )
