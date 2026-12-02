@@ -3,7 +3,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { accountsThunk } from '../../../../store/slices/accounts.slice'
 import { API_ROUTES } from '../../../../api/routes'
 import api from '../../../../api/axios'
-import { Input, Select, Tag } from '../../../material'
+import { Button, Input, Select, Tag } from '../../../material'
+import LibraryDialog from './partials/LibraryDialog'
 import useDebounce from '../../../../../hooks/useDebounce'
 import Avatar from '../../../shared/Avatar'
 import NoData from '../../../shared/NoData'
@@ -31,6 +32,7 @@ export const AccountsPage = () => {
   const account = useSelector(state => state.account);
 
   const [roles, setRoles] = React.useState([]);
+  const [viewing, setViewing] = React.useState(null);
 
   React.useEffect(() => {
     dispatch(accountsThunk({ q: debounced }));
@@ -95,6 +97,8 @@ export const AccountsPage = () => {
                   {formatDate(row.createdAt)}
                 </span>
 
+                <Button color="ghost" size="sm" onClick={() => setViewing(row)}>Ver lista</Button>
+
                 {!locked && (
                   <Select
                     size="sm"
@@ -121,6 +125,8 @@ export const AccountsPage = () => {
       ) : (
         <NoData message="Sin cuentas para mostrar" />
       )}
+
+      <LibraryDialog account={viewing} open={Boolean(viewing)} onClose={() => setViewing(null)} />
     </div>
   )
 }
