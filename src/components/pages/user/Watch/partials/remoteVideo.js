@@ -15,7 +15,8 @@ const createRemoteVideo = ({ player, controller, local }) => {
   const target = new EventTarget();
   const emit = (name) => target.dispatchEvent(new Event(name));
 
-  const snap = { time: 0, at: 0, duration: 0, state: 'IDLE', paused: true, finished: false, volume: 1, muted: false, activatedAt: 0 };
+  // `seen`/`last`: si la TV ya reprodujo este video y hasta donde llego (para saber que acabo cuando no lo dice).
+  const snap = { time: 0, at: 0, duration: 0, state: 'IDLE', paused: true, finished: false, volume: 1, muted: false, activatedAt: 0, seen: false, last: 0 };
 
   const position = () => {
     const base = snap.time + (snap.state === 'PLAYING' ? (performance.now() - snap.at) / 1000 : 0);
@@ -82,7 +83,12 @@ const createRemoteVideo = ({ player, controller, local }) => {
     video,
 
     // Empieza a transmitir: desde aqui cuentan los cambios de volumen.
-    activate: () => { snap.activatedAt = performance.now(); },
+    activate: () => {
+      snap.activatedAt = performance.now();
+      snap.seen = false;
+      snap.last = 0;
+      snap.finished = false;
+    },
 
     // Pone al dia la foto de la TV y avisa de lo que cambio, como haria un <video>.
     update: (finished = snap.finished) => {
@@ -98,7 +104,13 @@ const createRemoteVideo = ({ player, controller, local }) => {
       snap.duration = Number.isFinite(known) ? known : 0;
       snap.state = remote.playerState ?? 'IDLE';
       snap.paused = Boolean(remote.isPaused);
-      snap.finished = finished;
+
+      // Acabo si la TV lo dice, o si se quedo inactiva tras reproducir hasta casi el final: no siempre
+      // informa del motivo.
+      if (snap.state !== 'IDLE') { snap.seen = true; snap.last = snap.time; }
+      const reachedEnd = snap.seen && snap.state === 'IDLE' && snap.duration > 0 && snap.last >= snap.duration - 4;
+      snap.finished = finished || reachedEnd;
+
       snap.volume = remote.volumeLevel ?? 1;
       snap.muted = Boolean(remote.isMuted);
 

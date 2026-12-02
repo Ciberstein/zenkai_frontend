@@ -21,7 +21,8 @@ const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 // Boton que ofrece cada tipo de segmento. En los creditos, si hay episodio siguiente, el boton
 // es el de pasar a el.
 const SKIP_LABEL = { intro: 'Saltar intro', recap: 'Saltar resumen', outro: 'Saltar créditos' };
-const AUTO_SKIP_MAX_IN = 1.5;    // la salto sola solo si la reproduccion llega al inicio del tramo, no si se entra a mitad
+const AUTO_SKIP_REMOTE_IN = 8;   // en la TV la posicion llega a saltos de un segundo o mas: se deja mas margen
+const AUTO_SKIP_MAX_IN = 1.5;   // la salto sola solo si la reproduccion llega al inicio del tramo, no si se entra a mitad
 
 // ─── Piezas ───────────────────────────────────────────────────────────────────
 
@@ -177,11 +178,11 @@ const PlayerControls = ({
 
     // Con "saltar automaticamente" la intro y el resumen se saltan solos, una vez por episodio.
     if (segment && segment.type !== 'outro' && autoRef.current && scrubbing.current === null
-      && now - segment.start < AUTO_SKIP_MAX_IN && !autoDone.current.has(segment.type)) {
+      && now - segment.start < (remote ? AUTO_SKIP_REMOTE_IN : AUTO_SKIP_MAX_IN) && !autoDone.current.has(segment.type)) {
       autoDone.current.add(segment.type);
       node.currentTime = segment.end;
     }
-  }, [video]);
+  }, [video, remote]);
 
   // Otro episodio: los tramos y lo ya saltado empiezan de cero.
   React.useEffect(() => {
@@ -589,7 +590,7 @@ const PlayerControls = ({
         case 'i': if (canPip) togglePip(); else handled = false; break;
         case 'c': toggleCaptions(); break;
         case 'a': if (audio.tracks.length > 1) cycleAudio(); else handled = false; break;
-        case 's': if (active && (!remote || (active.type === 'outro' && onNext))) activate(); else handled = false; break;
+        case 's': if (active) activate(); else handled = false; break;
         case 'o': toggleAutoSkip(); announce(autoSkip ? 'Salto automático desactivado' : 'Salto automático activado'); break;
         case '<': stepSpeed(-1); break;
         case '>': stepSpeed(1); break;
@@ -753,7 +754,7 @@ const PlayerControls = ({
       <PlayerTopBar seriesTitle={seriesTitle} episodeLabel={episodeLabel} onClose={onClose} visible={visible}>{topActions}</PlayerTopBar>
 
       {/* Saltar intro / resumen / creditos: solo mientras dura el tramo */}
-      {active && (!remote || (active.type === 'outro' && onNext)) && (
+      {active && (
         <button
           type="button"
           onClick={activate}
@@ -797,7 +798,7 @@ const PlayerControls = ({
         onPointerEnter={() => { overBar.current = true; }}
         onPointerLeave={() => { overBar.current = false; }}
         className={clsx(
-          'absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-20 transition-[opacity,translate] duration-300 sm:px-6 sm:pb-6',
+          'absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-20 transition-[opacity,translate] duration-300 sm:px-6 sm:pb-6',
           !visible && 'pointer-events-none translate-y-2 opacity-0',
         )}
       >
