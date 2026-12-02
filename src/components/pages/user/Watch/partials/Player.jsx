@@ -9,7 +9,7 @@ import PlayerTopBar from './PlayerTopBar'
 import PartyPanel from './PartyPanel'
 import usePartySync from './usePartySync'
 import useCast from './useCast'
-import CastPanel from './CastPanel'
+import CastBackdrop from './CastBackdrop'
 
 const REPORT_EVERY_MS = 15000;
 
@@ -330,18 +330,24 @@ const Player = ({
     ...hlsCaptions,
   ];
 
+  // Con la TV mandando, el audio y los subtitulos se cambian alli; el menu sigue siendo el de siempre.
+  const remote = cast.remoteControl;
+
   const chooseCaption = (key) => {
     setCaption(key);
     savePref('captions', key === 'off' ? 'off' : captions.find((item) => item.key === key)?.lang ?? null);
+    if (remote) cast.chooseCaption(key);
   };
 
   const chooseAudio = (key) => {
-    if (hls.current) hls.current.audioTrack = Number(key);
+    if (remote) cast.chooseAudio(key);
+    else if (hls.current) hls.current.audioTrack = Number(key);
+
     savePref('audio', audio.tracks.find((track) => track.key === key)?.lang ?? null);
   };
 
   const chooseLevel = (key) => {
-    if (!hls.current) return;
+    if (!hls.current || remote) return;
     hls.current.currentLevel = Number(key);
     setLevels((prev) => ({ ...prev, current: Number(key) }));
   };
@@ -423,6 +429,8 @@ const Player = ({
         ))}
       </video>
 
+      {remote && !failed && <CastBackdrop device={cast.device} image={episode?.thumbnail ?? null} error={cast.error} />}
+
       {failed ? (
         <div className="absolute inset-0 z-20 grid place-items-center bg-black/80 px-6 text-center">
           <div className="absolute inset-x-0 top-0">
@@ -444,14 +452,14 @@ const Player = ({
         </div>
       ) : (
         <PlayerControls
-          video={video}
+          video={remote ? cast.video : video}
           wrapper={wrapper}
-          mediaKey={mediaKey}
+          mediaKey={remote ? `cast-${mediaKey}` : mediaKey}
           seriesTitle={seriesTitle}
           episodeLabel={episodeLabel}
           onClose={onClose}
-          audio={audio}
-          levels={levels}
+          audio={remote ? { ...audio, current: cast.audioKey ?? audio.current } : audio}
+          levels={remote ? { list: [], current: -1 } : levels}
           captions={captions}
           caption={caption}
           onAudio={chooseAudio}
@@ -487,18 +495,6 @@ const Player = ({
               )}
             </>
           )}
-        />
-      )}
-
-      {cast.remoteControl && !failed && (
-        <CastPanel
-          cast={cast}
-          seriesTitle={seriesTitle}
-          episodeLabel={episodeLabel}
-          image={episode?.thumbnail ?? null}
-          onClose={onClose}
-          onPrev={onPrev}
-          onNext={onNext}
         />
       )}
 

@@ -1,5 +1,6 @@
 import React from 'react'
 import { isIOS } from '../../../../../utils/install'
+import createRemoteVideo from './remoteVideo'
 
 // ─── useCast ──────────────────────────────────────────────────────────────────
 
@@ -99,6 +100,10 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
   const timeRef = React.useRef(null);      // posicion remota mientras se transmite (null si no)
   const player = React.useRef(null);       // cast.framework.RemotePlayer
   const controller = React.useRef(null);   // cast.framework.RemotePlayerController
+
+  // La TV vista como un <video>: es lo que manejan los controles del reproductor mientras se transmite.
+  const [remoteVideo] = React.useState(() => createRemoteVideo({ player, controller }));
+  const remoteRef = React.useMemo(() => ({ current: remoteVideo.video }), [remoteVideo]);
   const loadedUrl = React.useRef(null);
 
   // Lo que se declaro al cargar: la TV no siempre devuelve sus pistas, asi que el panel se apoya
@@ -106,10 +111,11 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
   const declared = React.useRef({ audio: [], text: [], active: [] });
 
   const tracksNow = React.useCallback((remotePlayer, session) => {
-    const found = readTracks(remotePlayer, session);
-    if (found.audio.length || found.text.length) return found;
+    // Mandan las pistas declaradas al cargar: tienen la carpeta de cada audio, que es lo que hace falta
+    // para cambiarlo. Las de la TV (si las da) tienen otros nombres e ids y solo sirven de respaldo.
+    if (declared.current.audio.length || declared.current.text.length) return { ...declared.current };
 
-    return { ...declared.current };
+    return readTracks(remotePlayer, session);
   }, []);
 
   // ── AirPlay ────────────────────────────────────────────────────────────────
@@ -177,20 +183,17 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
     }
 
     loadedUrl.current = current.source.url;
+    remoteVideo.activate();
     setCasting(true);
 
     // La TV descubre las pistas de audio al leer el manifiesto y avisa despues de cargar: se escucha
     // la sesion de medios para recogerlas cuando lleguen.
     const mediaSession = session.getMediaSession();
-    const refresh = () => {
-      const found = tracksNow(player.current, session);
-      console.info('[cast] pistas', found, 'de la TV:', session.getMediaSession()?.media?.tracks?.length ?? 0);
-      setTracks(found);
-    };
+    const refresh = () => setTracks(tracksNow(player.current, session));
 
     mediaSession?.addUpdateListener(refresh);
     refresh();
-  }, [video, tracksNow]);
+  }, [video, tracksNow, remoteVideo]);
 
   React.useEffect(() => {
     // Safari/iPhone van por AirPlay; el SDK de Google solo existe en navegadores de Chromium.
@@ -231,7 +234,6 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
         const reason = context.getCurrentSession()?.getMediaSession()?.idleReason;
 
         if (remotePlayer.playerState === 'IDLE' && reason === 'ERROR') {
-          console.warn('[cast] el receptor no pudo reproducir', live.current.source?.url);
           setError('La TV no pudo reproducir este video. Prueba con otro servidor o vuelve a transmitir.');
         } else if (remotePlayer.playerState && remotePlayer.playerState !== 'IDLE') {
           setError(null);
@@ -245,6 +247,7 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
         });
 
         setTracks(tracksNow(remotePlayer, context.getCurrentSession()));
+        remoteVideo.update(reason === 'FINISHED');
       };
 
       // Al cortar la transmision el video local sigue donde iba la TV.
@@ -274,6 +277,7 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
           if (remotePlayer.isConnected && remotePlayer.mediaInfo?.contentId === live.current.source?.url) {
             loadedUrl.current = live.current.source.url;
             video.current?.pause();
+            remoteVideo.activate();
             setCasting(true);
           } else {
             load(event.session);
@@ -299,7 +303,7 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
     });
 
     return () => { live_ = false; cleanup(); };
-  }, [load, video, tracksNow]);
+  }, [load, video, tracksNow, remoteVideo]);
 
   // Otro episodio (o servidor) mientras se transmite: la TV pasa al nuevo, sin cortar la sesion.
   React.useEffect(() => {
@@ -367,7 +371,26 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
   // Con Cast el panel propio lleva el control; con AirPlay el video local sigue mandando.
   const remoteControl = kind === 'cast' && casting;
 
-  return { kind, available, casting, remoteControl, device, remote, error, tracks, timeRef, request, stop, toggle, seekTo, seekBy, chooseTrack };
+  // Lo elegido en la TV, con las claves del reproductor (las del menu de audio y de subtitulos).
+  const audioKey = tracks.audio.find((track) => tracks.active.includes(track.id))?.key ?? null;
+
+  const chooseAudio = (key) => {
+    const item = tracks.audio.find((track) => track.key === key);
+    if (item) chooseTrack('audio', item.id);
+  };
+
+  // `key` es "off" o "db:<id>"; los subtitulos que vienen dentro del manifiesto no se pueden mandar a la TV.
+  const chooseCaption = (key) => {
+    const list = cors ? subtitles : [];
+    const index = list.findIndex((item) => `db:${item.id}` === key);
+
+    if (key === 'off' || index >= 0) chooseTrack('text', index >= 0 ? index + 1 : null);
+  };
+
+  return {
+    kind, available, casting, remoteControl, device, remote, error, tracks, audioKey, timeRef,
+    video: remoteRef, request, stop, toggle, seekTo, seekBy, chooseTrack, chooseAudio, chooseCaption,
+  };
 };
 
 export default useCast;
