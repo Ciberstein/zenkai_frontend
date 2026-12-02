@@ -141,6 +141,8 @@ const PlayerControls = ({
   const autoDone = React.useRef(new Set());
   segmentsRef.current = segments;
   autoRef.current = autoSkip;
+  const nextRef = React.useRef(onNext);
+  nextRef.current = onNext;
   const visibleRef = React.useRef(true);   // si los controles se veian justo antes del toque
   const wasVisible = React.useRef(true);
 
@@ -181,6 +183,14 @@ const PlayerControls = ({
       && now - segment.start < (remote ? AUTO_SKIP_REMOTE_IN : AUTO_SKIP_MAX_IN) && !autoDone.current.has(segment.type)) {
       autoDone.current.add(segment.type);
       node.currentTime = segment.end;
+    }
+
+    // En la TV, al llegar a los creditos con el salto automatico activado se pasa al siguiente episodio
+    // (el final no siempre lo avisa la TV). Una vez por episodio.
+    if (remote && segment?.type === 'outro' && autoRef.current && nextRef.current && scrubbing.current === null
+      && now - segment.start < AUTO_SKIP_REMOTE_IN && !autoDone.current.has('outro')) {
+      autoDone.current.add('outro');
+      nextRef.current();
     }
   }, [video, remote]);
 
