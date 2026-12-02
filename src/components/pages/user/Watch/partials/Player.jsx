@@ -134,7 +134,7 @@ const Player = ({
 
   // Transmitir a la TV (AirPlay o Google Cast).
   const cast = useCast({
-    video, mediaKey, source, isHls, subtitles, caption, cors,
+    video, mediaKey, source, isHls, subtitles, audio, caption, cors,
     title: seriesTitle, subtitle: episodeLabel, image: episode?.thumbnail ?? null,
   });
 

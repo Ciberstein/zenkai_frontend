@@ -34,7 +34,7 @@ const loadSdk = () => {
 };
 
 // Chromecast reproduce lo que ve en una URL: se le da la del manifiesto o la del mp4.
-const mediaFor = ({ source, isHls, subtitles, cors, title, subtitle, image }) => {
+const mediaFor = ({ source, isHls, subtitles, audio, cors, title, subtitle, image }) => {
   const { chrome } = window;
 
   const media = new chrome.cast.media.MediaInfo(source.url, isHls ? 'application/x-mpegURL' : 'video/mp4');
@@ -58,7 +58,19 @@ const mediaFor = ({ source, isHls, subtitles, cors, title, subtitle, image }) =>
     return track;
   });
 
-  return { media, list };
+  // Audios del manifiesto HLS: el receptor por defecto no los avisa al remitente, asi que se declaran
+  // aqui, en el orden del manifiesto (el que ya conoce el reproductor local), con ids tras los de texto.
+  const dubs = isHls ? (audio?.tracks ?? []) : [];
+
+  const audioIds = dubs.map((item, index) => {
+    const track = new chrome.cast.media.Track(list.length + index + 1, chrome.cast.media.TrackType.AUDIO);
+    track.name = item.label;
+    track.language = item.lang ?? undefined;
+    media.tracks.push(track);
+    return { key: item.key, id: track.trackId };
+  });
+
+  return { media, list, audioIds };
 };
 
 // Pistas de audio y de subtitulos que tiene el receptor, y cuales suenan ahora. Las de audio las
@@ -75,7 +87,7 @@ const readTracks = (remotePlayer, session) => {
   return { audio: pick('AUDIO'), text: pick('TEXT'), active };
 };
 
-const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, title, subtitle, image }) => {
+const useCast = ({ video, mediaKey, source, isHls, subtitles, audio, caption, cors, title, subtitle, image }) => {
 
   const [kind, setKind] = React.useState(null);             // 'airplay' | 'cast' | null
   const [available, setAvailable] = React.useState(false);  // hay TVs cerca
@@ -87,7 +99,7 @@ const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, tit
 
   // Ultimo valor de lo que hace falta al cargar, sin reiniciar los escuchas del SDK.
   const live = React.useRef({});
-  live.current = { source, isHls, subtitles, caption, cors, title, subtitle, image };
+  live.current = { source, isHls, subtitles, audio, caption, cors, title, subtitle, image };
 
   const timeRef = React.useRef(null);      // posicion remota mientras se transmite (null si no)
   const player = React.useRef(null);       // cast.framework.RemotePlayer
@@ -123,13 +135,19 @@ const useCast = ({ video, mediaKey, source, isHls, subtitles, caption, cors, tit
 
     setError(null);
 
-    const { media, list } = mediaFor(current);
+    const { media, list, audioIds } = mediaFor(current);
     const request = new chrome.cast.media.LoadRequest(media);
     request.currentTime = start ?? video.current?.currentTime ?? 0;
     request.autoplay = true;
 
+    const active = [];
     const index = list.findIndex((item) => `db:${item.id}` === current.caption);
-    if (index >= 0) request.activeTrackIds = [index + 1];
+    if (index >= 0) active.push(index + 1);
+
+    const dub = audioIds.find((item) => item.key === current.audio?.current);
+    if (dub) active.push(dub.id);
+
+    if (active.length) request.activeTrackIds = active;
 
     video.current?.pause();
 
