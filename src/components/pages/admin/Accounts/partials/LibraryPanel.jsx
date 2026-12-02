@@ -1,7 +1,7 @@
 import React from 'react'
 import api from '../../../../../api/axios'
 import { API_ROUTES } from '../../../../../api/routes'
-import { Button, Dialog, Tabs, Tag } from '../../../../material'
+import { Tabs, Tag } from '../../../../material'
 import NoData from '../../../../shared/NoData'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -14,26 +14,21 @@ const STATUS = {
   dropped: 'Abandonado',
 };
 
-// ─── LibraryDialog ────────────────────────────────────────────────────────────
+// ─── LibraryPanel ─────────────────────────────────────────────────────────────
 
-// Lo que una cuenta tiene guardado: su lista (con estado), favoritos y las notas que puso.
-const LibraryDialog = ({ account, open, onClose }) => {
+// El desplegable de una cuenta: su lista (con estado), favoritos y las notas que puso. Alto fijo y
+// scroll dentro si crece. Se monta al abrirse, así que la consulta solo ocurre cuando se mira.
+const LibraryPanel = ({ accountId }) => {
 
   const [data, setData] = React.useState(null);
   const [error, setError] = React.useState(null);
   const [tab, setTab] = React.useState('watchlist');
 
   React.useEffect(() => {
-    if (!open || !account) return;
-
-    setData(null);
-    setError(null);
-    setTab('watchlist');
-
-    api.get(`${API_ROUTES.ADMIN}/accounts/${account.id}/library`)
+    api.get(`${API_ROUTES.ADMIN}/accounts/${accountId}/library`)
       .then((res) => setData(res.data))
       .catch((err) => setError(err.response?.data?.message ?? err.message));
-  }, [open, account?.id]);
+  }, [accountId]);
 
   const items = [
     { value: 'watchlist', label: `Lista${data ? ` (${data.watchlist.length})` : ''}` },
@@ -50,22 +45,16 @@ const LibraryDialog = ({ account, open, onClose }) => {
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      size="lg"
-      title={`Biblioteca de ${account?.username ?? ''}`}
-      actions={<Button color="ghost" size="sm" onClick={onClose}>Cerrar</Button>}
-    >
-      <Tabs items={items} value={tab} onChange={setTab} />
+    <div className="flex flex-col gap-3 border-t border-line bg-bg/40 p-3 sm:p-4">
+      <Tabs items={items} value={tab} onChange={setTab} className="self-start" />
 
       {error && <p className="text-xs text-red-400">{error}</p>}
       {!data && !error && <p className="text-sm text-muted">Cargando…</p>}
 
       {data && (rows.length ? (
-        <ul className="flex max-h-[50vh] flex-col gap-2 overflow-y-auto">
+        <ul className="flex h-72 flex-col gap-2 overflow-y-auto pr-1">
           {rows.map((row) => (
-            <li key={row.id} className="flex items-center gap-3 border border-line bg-bg/40 p-2">
+            <li key={row.id} className="flex shrink-0 items-center gap-3 border border-line bg-surface p-2">
               {row.anime?.image && <img src={row.anime.image} alt="" loading="lazy" className="h-14 w-10 shrink-0 object-cover" />}
 
               <div className="min-w-0 flex-1">
@@ -80,10 +69,10 @@ const LibraryDialog = ({ account, open, onClose }) => {
           ))}
         </ul>
       ) : (
-        <NoData message="Sin elementos" />
+        <div className="grid h-72 place-items-center"><NoData message="Sin elementos" /></div>
       ))}
-    </Dialog>
+    </div>
   )
 }
 
-export default LibraryDialog
+export default LibraryPanel

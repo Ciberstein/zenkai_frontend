@@ -3,8 +3,10 @@ import { useDispatch, useSelector } from 'react-redux'
 import { accountsThunk } from '../../../../store/slices/accounts.slice'
 import { API_ROUTES } from '../../../../api/routes'
 import api from '../../../../api/axios'
-import { Button, Input, Select, Tag } from '../../../material'
-import LibraryDialog from './partials/LibraryDialog'
+import clsx from 'clsx'
+import { Input, Select, Tag } from '../../../material'
+import Icon from '../../../shared/Icon'
+import LibraryPanel from './partials/LibraryPanel'
 import useDebounce from '../../../../../hooks/useDebounce'
 import Avatar from '../../../shared/Avatar'
 import NoData from '../../../shared/NoData'
@@ -32,7 +34,7 @@ export const AccountsPage = () => {
   const account = useSelector(state => state.account);
 
   const [roles, setRoles] = React.useState([]);
-  const [viewing, setViewing] = React.useState(null);
+  const [open, setOpen] = React.useState(null);
 
   React.useEffect(() => {
     dispatch(accountsThunk({ q: debounced }));
@@ -79,10 +81,8 @@ export const AccountsPage = () => {
             const locked = row.id === account?.id || row.authority >= account?.authority;
 
             return (
-              <li
-                key={row.id}
-                className="flex flex-wrap items-center gap-3 border border-line bg-surface p-3"
-              >
+              <li key={row.id} className="border border-line bg-surface">
+              <div className="flex flex-wrap items-center gap-3 p-3">
                 <Avatar src={row.profile?.avatar} name={row.username} />
 
                 <div className="min-w-0 flex-1">
@@ -97,7 +97,15 @@ export const AccountsPage = () => {
                   {formatDate(row.createdAt)}
                 </span>
 
-                <Button color="ghost" size="sm" onClick={() => setViewing(row)}>Ver lista</Button>
+                <button
+                  type="button"
+                  onClick={() => setOpen(open === row.id ? null : row.id)}
+                  aria-expanded={open === row.id}
+                  className="inline-flex cursor-pointer items-center gap-2 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fg/80 transition-colors hover:text-fg"
+                >
+                  Ver lista
+                  <Icon name="chevron-right" className={clsx('size-3.5 transition-transform', open === row.id && 'rotate-90')} />
+                </button>
 
                 {!locked && (
                   <Select
@@ -118,6 +126,9 @@ export const AccountsPage = () => {
                     className="min-w-32"
                   />
                 )}
+              </div>
+
+              {open === row.id && <LibraryPanel accountId={row.id} />}
               </li>
             )
           })}
@@ -125,8 +136,6 @@ export const AccountsPage = () => {
       ) : (
         <NoData message="Sin cuentas para mostrar" />
       )}
-
-      <LibraryDialog account={viewing} open={Boolean(viewing)} onClose={() => setViewing(null)} />
     </div>
   )
 }
