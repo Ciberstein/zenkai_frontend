@@ -589,7 +589,7 @@ const PlayerControls = ({
         case 'i': if (canPip) togglePip(); else handled = false; break;
         case 'c': toggleCaptions(); break;
         case 'a': if (audio.tracks.length > 1) cycleAudio(); else handled = false; break;
-        case 's': if (active) activate(); else handled = false; break;
+        case 's': if (active && (!remote || (active.type === 'outro' && onNext))) activate(); else handled = false; break;
         case 'o': toggleAutoSkip(); announce(autoSkip ? 'Salto automático desactivado' : 'Salto automático activado'); break;
         case '<': stepSpeed(-1); break;
         case '>': stepSpeed(1); break;
@@ -753,7 +753,7 @@ const PlayerControls = ({
       <PlayerTopBar seriesTitle={seriesTitle} episodeLabel={episodeLabel} onClose={onClose} visible={visible}>{topActions}</PlayerTopBar>
 
       {/* Saltar intro / resumen / creditos: solo mientras dura el tramo */}
-      {active && (
+      {active && (!remote || (active.type === 'outro' && onNext)) && (
         <button
           type="button"
           onClick={activate}

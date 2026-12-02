@@ -333,6 +333,20 @@ const Player = ({
   // Con la TV mandando, el audio y los subtitulos se cambian alli; el menu sigue siendo el de siempre.
   const remote = cast.remoteControl;
 
+  // Cuando acaba en la TV pasa lo mismo que en el navegador: se guarda y, si toca, sigue el siguiente
+  // episodio (la transmision continua).
+  const castVideo = cast.video;
+
+  React.useEffect(() => {
+    if (!remote) return;
+
+    const node = castVideo.current;
+    const finished = async () => { await report(); onEnded?.(); };
+
+    node.addEventListener('ended', finished);
+    return () => node.removeEventListener('ended', finished);
+  }, [remote, castVideo, report, onEnded]);
+
   const chooseCaption = (key) => {
     setCaption(key);
     savePref('captions', key === 'off' ? 'off' : captions.find((item) => item.key === key)?.lang ?? null);
@@ -468,7 +482,7 @@ const Player = ({
           onCaption={chooseCaption}
           onPrev={onPrev}
           onNext={onNext}
-          segments={remote ? [] : (episode.segments ?? [])}
+          segments={episode.segments ?? []}
           sources={sources}
           source={source}
           onSource={onSource}

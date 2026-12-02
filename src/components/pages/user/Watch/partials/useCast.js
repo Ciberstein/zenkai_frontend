@@ -87,7 +87,11 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
 
   const [kind, setKind] = React.useState(null);             // 'airplay' | 'cast' | null
   const [available, setAvailable] = React.useState(false);  // hay TVs cerca
-  const [casting, setCasting] = React.useState(false);
+  // Con una sesion de Cast ya abierta (se pasa al episodio siguiente: el reproductor se vuelve a montar)
+  // se arranca transmitiendo, para seguir en la TV sin cortarla.
+  const [casting, setCasting] = React.useState(() => {
+    try { return Boolean(window.cast?.framework?.CastContext.getInstance().getCurrentSession()); } catch { return false; }
+  });
   const [device, setDevice] = React.useState(null);
   const [remote, setRemote] = React.useState({ paused: false, time: 0, duration: 0, state: 'IDLE' });
   const [error, setError] = React.useState(null);
@@ -149,8 +153,12 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
 
     setError(null);
 
+    // El audio que ya suena en el reproductor es el que debe sonar en la TV: sin eleccion expresa se
+    // usa el del menu, y la TV recibe el manifiesto con ese audio como predeterminado.
+    const chosen = pick ?? (current.isHls ? current.audio?.tracks?.find((item) => item.key === current.audio.current && item.dir) : null) ?? null;
+
     const api = import.meta.env.VITE_API_URL ?? '';
-    const url = pick && current.episodeId ? `${api}/cast/${current.episodeId}/master.m3u8?audio=${encodeURIComponent(pick.dir)}` : null;
+    const url = chosen && current.episodeId ? `${api}/cast/${current.episodeId}/master.m3u8?audio=${encodeURIComponent(chosen.dir)}` : null;
 
     const { media, list, audioIds } = mediaFor(current, url);
     const request = new chrome.cast.media.LoadRequest(media);
@@ -164,7 +172,9 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
     // Subtitulos: se activan en la peticion. El audio no: ya viene elegido en el manifiesto.
     if (active.length) request.activeTrackIds = active;
 
-    const dub = audioIds.find((item) => item.key === (pick?.key ?? current.audio?.current));
+    const texts = [...active];
+
+    const dub = audioIds.find((item) => item.key === (chosen?.key ?? current.audio?.current));
     if (dub) active.push(dub.id);
 
     declared.current = {
@@ -185,6 +195,10 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
     loadedUrl.current = current.source.url;
     remoteVideo.activate();
     setCasting(true);
+
+    // Subtitulos: se fijan tambien una vez cargado, con la lista vacia si no hay ninguno elegido. Si no,
+    // el receptor puede dejar activa la primera pista por su cuenta.
+    session.getMediaSession()?.editTracksInfo(new chrome.cast.media.EditTracksInfoRequest(texts), () => {}, () => {});
 
     // La TV descubre las pistas de audio al leer el manifiesto y avisa despues de cargar: se escucha
     // la sesion de medios para recogerlas cuando lleguen.
@@ -214,6 +228,16 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
       });
 
       setKind('cast');
+
+      // Sesion que sigue abierta de antes: se retoma. El efecto de "otro episodio" carga el nuevo.
+      const open = context.getCurrentSession();
+
+      if (open) {
+        setDevice(open.getCastDevice()?.friendlyName ?? 'tu TV');
+        video.current?.pause();
+        remoteVideo.activate();
+        setCasting(true);
+      }
 
       const remotePlayer = new cast.framework.RemotePlayer();
       const remoteController = new cast.framework.RemotePlayerController(remotePlayer);
@@ -247,7 +271,10 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
         });
 
         setTracks(tracksNow(remotePlayer, context.getCurrentSession()));
-        remoteVideo.update(reason === 'FINISHED');
+
+        // "Terminado" solo cuenta si es el episodio que se cargo aqui: al volver a montar, la sesion aun
+        // recuerda que el anterior acabo y no debe saltar otra vez al siguiente.
+        remoteVideo.update(reason === 'FINISHED' && loadedUrl.current === live.current.source?.url);
       };
 
       // Al cortar la transmision el video local sigue donde iba la TV.
@@ -297,8 +324,9 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
         context.removeEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, onSession);
         remoteController.removeEventListener(cast.framework.RemotePlayerEventType.ANY_CHANGED, sync);
         remoteController.removeEventListener(cast.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED, onConnected);
-        // Salir de la pagina corta la transmision: ya no habria desde donde controlarla.
-        if (remotePlayer.isConnected) context.endCurrentSession(true);
+        // Salir del reproductor corta la transmision (ya no habria desde donde controlarla), salvo al
+        // pasar a otro episodio: ahi el reproductor se vuelve a montar y la TV sigue.
+        if (remotePlayer.isConnected && !window.location.pathname.startsWith('/watch/')) context.endCurrentSession(true);
       };
     });
 
@@ -314,13 +342,38 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
     return () => clearInterval(timer);
   }, [casting, kind, remoteVideo]);
 
+  // Tras montar de nuevo (episodio siguiente) los audios del manifiesto llegan despues de cargar: el
+  // panel los recoge cuando aparecen, sin volver a cargar la TV.
+  React.useEffect(() => {
+    if (!casting || kind !== 'cast' || !isHls || declared.current.audio.length) return;
+
+    const list = (audio?.tracks ?? []).filter((item) => item.dir);
+    if (!list.length) return;
+
+    const base = declared.current.text.length;
+    const found = list.map((item, index) => ({ id: base + index + 1, key: item.key, dir: item.dir, label: item.label, language: null }));
+
+    declared.current = { ...declared.current, audio: found, active: declared.current.active.filter((id) => id <= base) };
+    setTracks({ ...declared.current });
+  }, [casting, kind, isHls, audio?.tracks]);
+
   // Otro episodio (o servidor) mientras se transmite: la TV pasa al nuevo, sin cortar la sesion.
+  // Se espera a que el reproductor conozca los audios (para mandar a la TV el elegido), con un tope.
   React.useEffect(() => {
     if (kind !== 'cast' || !casting || !source?.url || loadedUrl.current === source.url) return;
 
-    const session = window.cast.framework.CastContext.getInstance().getCurrentSession();
-    if (session) load(session, 0);
-  }, [kind, casting, source?.url, load]);
+    const go = () => {
+      const session = window.cast.framework.CastContext.getInstance().getCurrentSession();
+      if (session && loadedUrl.current !== live.current.source?.url) load(session, 0);
+    };
+
+    if (isHls && !audio?.tracks?.length) {
+      const timer = setTimeout(go, 2500);
+      return () => clearTimeout(timer);
+    }
+
+    go();
+  }, [kind, casting, source?.url, isHls, audio?.tracks?.length, load]);
 
   // ── Acciones ───────────────────────────────────────────────────────────────
 
@@ -379,6 +432,20 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
 
   // Con Cast el panel propio lleva el control; con AirPlay el video local sigue mandando.
   const remoteControl = kind === 'cast' && casting;
+
+  // El subtitulo elegido en el reproductor llega un instante despues de montarse (al cambiar de
+  // episodio): si ya se cargo la TV con otro, se ajusta sin recargar.
+  React.useEffect(() => {
+    if (!casting || kind !== 'cast' || loadedUrl.current !== source?.url) return;
+
+    const list = cors ? subtitles : [];
+    const index = list.findIndex((item) => `db:${item.id}` === caption);
+    const wanted = index >= 0 ? index + 1 : null;
+    const current = tracks.text.find((track) => tracks.active.includes(track.id))?.id ?? null;
+
+    if (tracks.text.length && wanted !== current && (caption === 'off' || index >= 0)) chooseTrack('text', wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [caption, casting, kind, tracks.text.length, source?.url]);
 
   // Lo elegido en la TV, con las claves del reproductor (las del menu de audio y de subtitulos).
   const audioKey = tracks.audio.find((track) => tracks.active.includes(track.id))?.key ?? null;
