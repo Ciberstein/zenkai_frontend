@@ -31,9 +31,24 @@ export const AnimePage = () => {
     dispatch(episodesThunk(malId));
     dispatch(commentsThunk(malId));
     dispatch(recommendationsThunk(malId)).then(setRecommendations);
+  }, [malId]);
+
+  // Lo que ya tiene guardado: sin esto el boton siempre arranca en "Añadir a mi lista".
+  React.useEffect(() => {
     setTracked(false);
     setFavorited(false);
-  }, [malId]);
+    if (!auth) return;
+
+    let current = true;
+
+    library_service.state(malId).then((res) => {
+      if (!current) return;
+      setTracked(Boolean(res?.data?.tracked));
+      setFavorited(Boolean(res?.data?.favorited));
+    });
+
+    return () => { current = false; };
+  }, [malId, auth]);
 
   const onTrack = async () => {
     tracked

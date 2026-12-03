@@ -35,6 +35,11 @@ const comment = async (malId, payload) => {
   return await api.post(url, payload).catch((err) => appError(err));
 };
 
-const library = { track, untrack, favorite, unfavorite, rate, comment };
+const state = async (malId) => {
+  const url = `${API_ROUTES.USER}/library/state/${malId}`;
+  return await api.get(url).catch((err) => appError(err));
+};
+
+const library = { state, track, untrack, favorite, unfavorite, rate, comment };
 
 export default library;

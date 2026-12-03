@@ -1,7 +1,8 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { watchlistThunk } from '../../../../store/slices/watchlist.slice'
+import library_service from '../../../../services/library.services'
+import { watchlistThunk, removeFromWatchlist } from '../../../../store/slices/watchlist.slice'
 import { Tabs, PosterGridSkeleton } from '../../../material'
 import AnimeCard from '../../../shared/AnimeCard'
 import NoData from '../../../shared/NoData'
@@ -22,6 +23,11 @@ export const WatchlistPage = () => {
     dispatch(watchlistThunk({ status }));
   }, [status]);
 
+  const onRemove = async (anime) => {
+    await library_service.untrack(anime.malId);
+    dispatch(removeFromWatchlist(anime.malId));
+  };
+
   const items = STATUS.map((value) => ({ value, label: t(value) }));
 
   return (
@@ -33,7 +39,16 @@ export const WatchlistPage = () => {
       {!loader ? <PosterGridSkeleton count={6} /> : watchlist.data.length ? (
         <div className="stagger grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {watchlist.data.map((entry) => (
-            <AnimeCard key={entry.id} anime={entry.anime} />
+            <div key={entry.id} className="flex flex-col gap-2">
+              <AnimeCard anime={entry.anime} />
+              <button
+                type="button"
+                onClick={() => onRemove(entry.anime)}
+                className="cursor-pointer self-start px-0.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:text-red-400"
+              >
+                Quitar de mi lista
+              </button>
+            </div>
           ))}
         </div>
       ) : (
