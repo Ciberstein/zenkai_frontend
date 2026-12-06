@@ -24,7 +24,7 @@ const Admin = () => {
   const { admin } = React.useContext(Context.Admin);
 
   return (
-    <aside className="hidden w-56 shrink-0 border-r border-line p-3 lg:block">
+    <aside className="hidden w-56 shrink-0 overflow-y-auto border-r border-line p-3 lg:block">
       <nav>
         <ul className="flex flex-col gap-1">
           {ITEMS.filter((item) => admin || !item.adminOnly).map(({ to, label, end }) => (

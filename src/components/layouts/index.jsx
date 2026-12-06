@@ -65,12 +65,15 @@ const Admin = ({ children }) => {
   useTitle('Admin');
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-fg">
-      <Navbar.Admin />
+    // La pagina no scrollea: la barra y el menu lateral se quedan quietos y solo el contenido se desplaza.
+    <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
+      <div className="shrink-0">
+        <Navbar.Admin />
+      </div>
 
-      <div className="mx-auto flex w-full max-w-375 flex-1">
+      <div className="mx-auto flex min-h-0 w-full max-w-375 flex-1">
         <Sidebar.Admin />
-        <main className="w-full min-w-0 p-4">{children}</main>
+        <main className="min-w-0 flex-1 overflow-y-auto p-4">{children}</main>
       </div>
     </div>
   )
