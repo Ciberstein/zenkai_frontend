@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { configThunk } from './store/slices/config.slice'
 import { genresThunk } from './store/slices/genres.slice'
 import Protected from './routes';
+import ScrollToTop from './components/shared/ScrollToTop'
 import React from 'react'
 import './App.css'
 import i18n from '../i18n'
@@ -35,6 +36,8 @@ function App() {
 
   return (
     <Router>
+      <ScrollToTop />
+
       <Routes>
 
         {/* Auth routes */}
