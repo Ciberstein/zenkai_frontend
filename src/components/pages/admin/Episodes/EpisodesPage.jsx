@@ -169,7 +169,12 @@ export const EpisodesPage = () => {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {anime?.malId && (
+            <Button as="a" color="ghost" size="sm" href={`/anime/${anime.malId}`} target="_blank" rel="noopener noreferrer">
+              Ver en el sitio ↗
+            </Button>
+          )}
           <Button color="ghost" size="sm" disabled={!episodes.length} onClick={() => setBatching(true)}>↑ Subir varios</Button>
           <Button color="ghost" size="sm" loading={searching} disabled={!withVideo} onClick={searchSegments}>Buscar marcas</Button>
           <Button color="ghost" size="sm" onClick={() => setCreating(true)}>+ Episodio</Button>

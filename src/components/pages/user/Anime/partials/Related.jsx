@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import LazyImage from '../../../../shared/LazyImage'
 import { image, malId, title, year } from '../../../../../utils/anime.util'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
@@ -60,12 +61,9 @@ const Related = ({ items = [] }) => {
                     to={`/anime/${malId(item)}`}
                     className="group/rel cut-sm cut-ring relative flex w-full items-center gap-3 bg-surface p-2 pr-4 transition-colors [--ring-color:var(--line)] hover:bg-surface-2 hover:[--ring-color:var(--accent)] sm:w-68"
                   >
-                    <img
+                    <LazyImage
                       src={image(item)}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-14 w-10 shrink-0 object-cover"
+                      className="h-14 w-10 shrink-0 bg-surface-2 object-cover"
                     />
 
                     <span className="flex min-w-0 flex-col gap-0.5">

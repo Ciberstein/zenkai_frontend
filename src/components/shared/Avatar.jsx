@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import LazyImage from './LazyImage'
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 
@@ -14,7 +15,7 @@ export const Avatar = ({ src = null, name = '', size = 'size-8', className = '' 
     )}
   >
     {src
-      ? <img src={src} alt="" className="size-full object-cover" />
+      ? <LazyImage src={src} className="size-full object-cover" />
       : (name?.[0]?.toUpperCase() ?? '?')}
   </span>
 )

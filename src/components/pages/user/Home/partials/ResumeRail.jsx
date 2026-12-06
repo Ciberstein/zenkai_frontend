@@ -5,6 +5,7 @@ import Icon from '../../../../shared/Icon'
 import Rail from '../../../../shared/Rail'
 import percent from '../../../../../utils/progress.util'
 import formatTime from '../../../../../utils/formatTime'
+import LazyImage from '../../../../shared/LazyImage'
 
 // ─── ResumeRail ───────────────────────────────────────────────────────────────
 
@@ -27,10 +28,8 @@ const ResumeRail = ({ items = [] }) => {
         className="group/resume block"
       >
         <div className="cut relative aspect-video overflow-hidden bg-surface-2">
-          <img
+          <LazyImage
             src={entry.episode?.thumbnail ?? entry.anime?.image}
-            alt=""
-            loading="lazy"
             className="size-full object-cover transition-transform duration-700 ease-out-expo group-hover/resume:scale-105"
           />
 

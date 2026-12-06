@@ -6,6 +6,7 @@ import { historyThunk } from '../../../../store/slices/history.slice'
 import { API_ROUTES } from '../../../../api/routes'
 import api from '../../../../api/axios'
 import { Button } from '../../../material'
+import LazyImage from '../../../shared/LazyImage'
 import NoData from '../../../shared/NoData'
 import PageHeader from '../../../shared/PageHeader'
 import Pager from '../../../shared/Pager'
@@ -49,11 +50,9 @@ export const HistoryPage = () => {
                 to={`/watch/${entry.anime?.malId}/${entry.episode?.number}`}
                 className="flex items-center gap-4 border border-line bg-surface/60 p-3 transition-[background-color,transform] duration-200 hover:bg-surface-2/70"
               >
-                <img
+                <LazyImage
                   src={entry.episode?.thumbnail ?? entry.anime?.image}
-                  alt=""
-                  loading="lazy"
-                  className="h-16 w-28 shrink-0 object-cover"
+                  className="h-16 w-28 shrink-0 bg-surface-2 object-cover"
                 />
 
                 <div className="min-w-0 flex-1">

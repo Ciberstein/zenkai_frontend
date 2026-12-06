@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icon from './Icon'
+import LazyImage from './LazyImage'
 import { episodes, image, malId, score, title, typeLabel, year } from '../../utils/anime.util'
 import percent from '../../utils/progress.util'
 import clsx from 'clsx'
@@ -34,12 +35,8 @@ const AnimeCard = ({ anime, progress = null, rank = null, lang = 'es', className
       className={clsx('group/card flex flex-col gap-3 outline-offset-4', className)}
     >
       <div className="cut relative aspect-2/3 overflow-hidden bg-surface-2">
-        <img
+        <LazyImage
           src={image(anime)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable="false"
           className="size-full object-cover transition-transform duration-700 ease-out-expo group-hover/card:scale-[1.07]"
         />
 

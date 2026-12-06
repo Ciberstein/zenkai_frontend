@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 import Icon from '../../../../shared/Icon'
+import LazyImage from '../../../../shared/LazyImage'
 import { Button } from '../../../../material'
 import { image } from '../../../../../utils/anime.util'
 import percent from '../../../../../utils/progress.util'
@@ -49,7 +50,7 @@ const Row = ({ episode, current, fallback, onPick, locked }) => {
       >
         <span className="relative aspect-video w-[40%] shrink-0 overflow-hidden bg-surface-2">
           {episode.thumbnail ? (
-            <img src={episode.thumbnail} alt="" loading="lazy" decoding="async" className={clsx('size-full object-cover', done && 'brightness-75')} />
+            <LazyImage src={episode.thumbnail} className={clsx('size-full object-cover', done && 'brightness-75')} />
           ) : (
             <>
               {fallback && (

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 import { Context } from '../../../../../context'
 import Icon from '../../../../shared/Icon'
+import LazyImage from '../../../../shared/LazyImage'
 import Pager from '../../../../shared/Pager'
 import { image } from '../../../../../utils/anime.util'
 import percent from '../../../../../utils/progress.util'
@@ -49,11 +50,8 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
       >
         <div className="relative aspect-video w-[44%] shrink-0 overflow-hidden bg-surface-2 sm:absolute sm:inset-0 sm:aspect-auto sm:w-auto">
           {episode.thumbnail ? (
-            <img
+            <LazyImage
               src={episode.thumbnail}
-              alt=""
-              loading="lazy"
-              decoding="async"
               className={clsx(
                 'size-full object-cover transition-[transform,filter] duration-500 ease-out-expo group-hover/ep:scale-105',
                 done && 'brightness-75',

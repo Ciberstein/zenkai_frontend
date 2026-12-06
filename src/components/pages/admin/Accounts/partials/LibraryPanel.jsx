@@ -58,9 +58,9 @@ const LibraryPanel = ({ accountId }) => {
               {row.anime?.image && <img src={row.anime.image} alt="" loading="lazy" className="h-14 w-10 shrink-0 object-cover" />}
 
               <div className="min-w-0 flex-1">
-                {row.anime?.malId ? (
+                {row.anime?.id ? (
                   <a
-                    href={`/anime/${row.anime.malId}`}
+                    href={`/admin/catalog/${row.anime.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block truncate text-sm font-bold transition-colors hover:text-accent-text hover:underline"
