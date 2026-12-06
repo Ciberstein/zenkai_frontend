@@ -11,7 +11,7 @@ import clsx from 'clsx';
 export const Tabs = ({ items = [], value = null, onChange = () => {}, className = '' }) => (
   <div
     role="tablist"
-    className={clsx('no-scrollbar flex gap-1 overflow-x-auto bg-surface p-1 ring-1 ring-inset ring-line', className)}
+    className={clsx('no-scrollbar flex max-w-full gap-1 overflow-x-auto bg-surface p-1 ring-1 ring-inset ring-line', className)}
   >
     {items.map((item) => {
       const active = String(item.value) === String(value);

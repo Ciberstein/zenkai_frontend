@@ -78,10 +78,10 @@ const User = () => {
   };
 
   return (
-    <footer className="relative mt-24 border-t border-line bg-surface/40">
+    <footer className="relative mt-16 border-t border-line bg-surface/40 md:mt-24">
       <div aria-hidden="true" className="hazard absolute inset-x-0 top-0 h-1.5" />
-      <div className="gutter grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="flex max-w-xs flex-col gap-4">
+      <div className="gutter grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-10 md:py-14">
+        <div className="col-span-2 flex max-w-xs flex-col gap-4 md:col-span-1">
           <Brand name={name} />
           <p className="text-sm leading-relaxed text-muted">
             Descubre, sigue y retoma tus series donde las dejaste.
@@ -106,11 +106,11 @@ const User = () => {
           </nav>
         ))}
 
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <h2 className="mb-4 font-mono text-xs font-normal tracking-[0.16em] text-accent-text">
             Idioma
           </h2>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-row flex-wrap gap-x-5 gap-y-2.5 md:flex-col">
             {LANGUAGES.map(({ code, label }) => (
               <li key={code}>
                 <button

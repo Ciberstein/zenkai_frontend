@@ -47,11 +47,13 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
 
   return (
     <li>
+      {/* Movil: fila compacta (miniatura a la izquierda y el texto al lado), como la lista de
+          Crunchyroll. Desde sm: la tarjeta 16:9 con el texto encima de la imagen. */}
       <Link
         to={`/watch/${malId}/${episode.number}`}
-        className="group/ep relative block aspect-video overflow-hidden bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="group/ep flex gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent sm:relative sm:block sm:aspect-video sm:overflow-hidden sm:bg-surface-2"
       >
-        <div className="absolute inset-0">
+        <div className="relative aspect-video w-[44%] shrink-0 overflow-hidden bg-surface-2 sm:absolute sm:inset-0 sm:aspect-auto sm:w-auto">
           {episode.thumbnail ? (
             <img
               src={episode.thumbnail}
@@ -80,17 +82,17 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
                 />
               )}
 
-              <span className="absolute inset-0 grid place-items-center font-display text-5xl font-bold text-white/90 [text-shadow:0_2px_12px_rgb(0_0_0/0.6)] tnum sm:text-6xl">
+              <span className="absolute inset-0 grid place-items-center font-display text-3xl font-bold text-white/90 [text-shadow:0_2px_12px_rgb(0_0_0/0.6)] tnum sm:text-6xl">
                 {episode.number}
               </span>
             </>
           )}
 
-          <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-black/20" />
+          <span aria-hidden="true" className="absolute inset-0 hidden bg-linear-to-t from-black/90 via-black/20 to-black/20 sm:block" />
 
           {/* Al pasar el cursor asoma la accion, sin mover nada de sitio */}
           <span className="absolute inset-0 grid place-items-center bg-black/35 opacity-0 transition-opacity duration-300 group-hover/ep:opacity-100 group-focus-visible/ep:opacity-100">
-            <span className="cut grid size-14 place-items-center bg-accent text-accent-fg" title={auth ? undefined : 'Inicia sesión para ver'}>
+            <span className="cut grid size-10 place-items-center bg-accent text-accent-fg sm:size-14" title={auth ? undefined : 'Inicia sesión para ver'}>
               <Icon name={auth ? 'play' : 'lock'} className={auth ? 'ml-0.5 size-6' : 'size-6'} />
             </span>
           </span>
@@ -114,13 +116,13 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
           )}
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 px-3 pb-3 pt-8">
-          <p className={clsx('line-clamp-1 text-[15px] font-semibold text-white transition-colors group-hover/ep:text-accent-text [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]', done && 'text-white/60')}>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 py-0.5 sm:absolute sm:inset-x-0 sm:bottom-0 sm:px-3 sm:pb-3 sm:pt-8">
+          <p className={clsx('line-clamp-2 text-sm font-semibold transition-colors group-hover/ep:text-accent-text sm:line-clamp-1 sm:text-[15px] sm:[text-shadow:0_1px_6px_rgb(0_0_0/0.7)]', done ? 'text-muted sm:text-white/60' : 'text-fg sm:text-white')}>
             <span className="tnum">{episode.number}.</span> {name}
           </p>
 
           {(length || date || remaining) && (
-            <p className="flex flex-wrap items-center gap-x-3 font-mono text-[11px] uppercase tracking-[0.12em] text-white/70">
+            <p className="flex flex-wrap items-center gap-x-3 font-mono text-[11px] uppercase tracking-[0.12em] text-muted sm:text-white/70">
               {length && <span className="tnum">{length} min</span>}
               {date && <span>{date}</span>}
               {remaining && <span className="tnum text-accent-text">Quedan {remaining} min</span>}
@@ -151,7 +153,7 @@ const EpisodeList = ({ malId, anime = null, episodes = [] }) => {
         <span className="text-sm font-medium text-muted tnum">{episodes.length}</span>
       </h2>
 
-      <ol className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ol className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
         {episodes.slice(0, limit).map((episode) => (
           <EpisodeCard key={episode.id} malId={malId} episode={episode} fallback={fallback} />
         ))}

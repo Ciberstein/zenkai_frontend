@@ -30,12 +30,12 @@ export const ProfilePage = () => {
 
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-6 border border-line bg-surface/60 p-6 sm:flex-row sm:items-center sm:p-8">
+      <header className="flex flex-row items-center gap-4 border border-line bg-surface/60 p-4 sm:gap-6 sm:p-8">
         <Avatar
           src={profile.profile?.avatar}
           name={profile.username}
-          size="size-24"
-          className="text-4xl"
+          size="size-16 sm:size-24"
+          className="shrink-0 text-2xl sm:text-4xl"
         />
 
         <div className="flex min-w-0 flex-col gap-2">

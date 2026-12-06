@@ -37,7 +37,7 @@ const User = ({ children, auth = false }) => {
     <div className="flex min-h-screen flex-col bg-bg pb-20 text-fg md:pb-0">
       <Navbar.User auth={auth} />
 
-      <main className="gutter flex-1 pt-[calc(var(--nav-h)+1.5rem)]">
+      <main className="gutter min-w-0 flex-1 pt-[calc(var(--nav-h)+1.5rem)]">
         {children}
       </main>
 

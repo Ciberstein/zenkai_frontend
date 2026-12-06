@@ -57,16 +57,20 @@ const AnimeHeader = ({ anime, auth, tracked, favorited, firstEpisode, onTrack, o
         />
         <div className="scrim absolute inset-0" />
         <div className="scrim-x absolute inset-0 opacity-60" />
+
+        {/* Movil: la portada nitida a todo lo ancho, fundiendose con el fondo bajo el titulo. */}
+        <img src={image(anime)} alt="" className="absolute inset-x-0 top-0 h-[125vw] max-h-[42rem] w-full object-cover object-top md:hidden" />
+        <div className="absolute inset-x-0 top-0 h-[125vw] max-h-[42rem] bg-linear-to-t from-bg via-bg/60 via-30% to-bg/0 md:hidden" />
       </div>
 
-      <div className="gutter grid gap-8 pb-12 pt-[calc(var(--nav-h)+3.5rem)] md:grid-cols-[260px_1fr] md:gap-12 lg:grid-cols-[300px_1fr]">
+      <div className="gutter grid gap-8 pb-10 pt-[min(95vw,32rem)] md:grid-cols-[260px_1fr] md:pb-12 md:pt-[calc(var(--nav-h)+3.5rem)] md:gap-12 lg:grid-cols-[300px_1fr]">
         <img
           src={image(anime)}
           alt=""
-          className="cut-lg w-44 animate-fade-up justify-self-center md:w-full md:justify-self-start"
+          className="cut-lg hidden w-full animate-fade-up md:block"
         />
 
-        <div className="flex min-w-0 animate-fade-up flex-col gap-6" style={{ animationDelay: '80ms' }}>
+        <div className="flex min-w-0 animate-fade-up flex-col gap-5 md:gap-6" style={{ animationDelay: '80ms' }}>
           <div className="flex flex-col gap-3">
             <p className="eyebrow flex-wrap gap-y-1">
               {[typeLabel(anime), season].filter(Boolean).join(' · ')}
@@ -116,6 +120,7 @@ const AnimeHeader = ({ anime, auth, tracked, favorited, firstEpisode, onTrack, o
             </ul>
           </div>
 
+          {/* Movil: "Ver" a todo lo ancho y debajo la lista y el favorito, como en Crunchyroll */}
           <div className="flex flex-wrap items-center gap-3">
             {firstEpisode ? (
               <Button
@@ -123,6 +128,7 @@ const AnimeHeader = ({ anime, auth, tracked, favorited, firstEpisode, onTrack, o
                 to={`/watch/${anime.mal_id}/${firstEpisode.number}`}
                 size="xl"
                 color="accent"
+                className="max-sm:w-full"
                 icon={<Icon name="play" className="size-5" />}
               >
                 {t('Watch now')}
@@ -139,6 +145,7 @@ const AnimeHeader = ({ anime, auth, tracked, favorited, firstEpisode, onTrack, o
                 <Button
                   size="xl"
                   color="glass"
+                  className="max-sm:flex-1"
                   onClick={onTrack}
                   aria-pressed={tracked}
                   icon={<Icon name={tracked ? 'check' : 'plus'} className="size-5" />}
