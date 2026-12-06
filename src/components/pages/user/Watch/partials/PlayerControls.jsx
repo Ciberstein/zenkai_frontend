@@ -435,9 +435,12 @@ const PlayerControls = ({
   };
 
   const toggleFullscreen = () => {
-    // El marco de la pagina y no el propio reproductor: al pasar al siguiente episodio el
-    // reproductor se desmonta, y lo que estuviera a pantalla completa saldria de ella.
-    const el = stage() ?? wrapper.current;
+    // La pagina entera y no el marco ni el reproductor. Al pasar al siguiente episodio el reproductor
+    // se desmonta, y lo que estuviera a pantalla completa saldria de ella. Y el navegador impone su
+    // propio tamaño al elemento a pantalla completa (sin que el CSS pueda cambiarlo): en Android, al
+    // girar a horizontal, el marco se quedaba con el alto de vertical y el video salia a media altura.
+    // El marco ya cubre la pantalla (fixed inset-0), asi que se ve igual y se recoloca en cada giro.
+    const el = document.documentElement;
     const touch = window.matchMedia('(pointer: coarse)').matches;
 
     if (turned) return setTurn(false);
