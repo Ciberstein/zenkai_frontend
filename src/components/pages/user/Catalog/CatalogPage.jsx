@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { catalogThunk } from '../../../../store/slices/catalog.slice'
 import { PosterGridSkeleton } from '../../../material'
-import useInfiniteScroll from '../../../../../hooks/useInfiniteScroll'
+import Pager from '../../../shared/Pager'
 import PageHeader from '../../../shared/PageHeader'
 import Filters from './partials/Filters'
 import Grid from './partials/Grid'
@@ -24,7 +24,7 @@ export const CatalogPage = () => {
     status: params.get('status') ?? '',
     order_by: params.get('order_by') ?? 'popularity',
     sort: params.get('sort') ?? '',
-    page: 1,
+    page: Math.max(1, Number(params.get('page')) || 1),
   }));
 
   // Los filtros viven en la URL para que la vista se pueda compartir y el boton
@@ -32,13 +32,16 @@ export const CatalogPage = () => {
   React.useEffect(() => {
     const clean = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
     setParams(clean, { replace: true });
-    dispatch(catalogThunk(clean, { append: clean.page > 1 }));
+    dispatch(catalogThunk(clean));
   }, [filters]);
 
-  const sentinel = useInfiniteScroll(
-    () => setFilters((prev) => ({ ...prev, page: prev.page + 1 })),
-    { enabled: Boolean(catalog.pagination?.has_next_page) && loader },
-  );
+  const top = React.useRef(null);
+
+  // Cambiar de pagina lleva al inicio de la grilla, no al de toda la pagina.
+  const goTo = (page) => {
+    setFilters((prev) => ({ ...prev, page }));
+    top.current?.scrollIntoView({ block: 'start' });
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -49,11 +52,13 @@ export const CatalogPage = () => {
 
       <Filters value={filters} onChange={setFilters} />
 
-      {!catalog.data.length && !loader
-        ? <PosterGridSkeleton />
-        : <Grid items={catalog.data} />}
+      <div ref={top} className="scroll-mt-[calc(var(--nav-h)+1rem)]">
+        {!catalog.data.length && !loader
+          ? <PosterGridSkeleton />
+          : <Grid items={catalog.data} />}
+      </div>
 
-      <div ref={sentinel} className="h-px w-full" />
+      <Pager page={filters.page} pages={catalog.pagination?.pages ?? 1} onChange={goTo} />
     </div>
   )
 }

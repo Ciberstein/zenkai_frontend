@@ -4,17 +4,11 @@ import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 import { Context } from '../../../../../context'
 import Icon from '../../../../shared/Icon'
-import { Button } from '../../../../material'
+import Pager from '../../../../shared/Pager'
 import { image } from '../../../../../utils/anime.util'
 import percent from '../../../../../utils/progress.util'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
-
-// Series largas (cientos de episodios): hasta 36 se ven todos; a partir de ahi, por
-// tandas, para no cargar cientos de miniaturas de golpe.
-const ALL_UP_TO = 36;
-const FIRST = 24;
-const STEP = 24;
 
 const formatDate = (iso) => {
   const date = iso ? new Date(iso) : null;
@@ -136,40 +130,51 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
 
 // ─── EpisodeList ──────────────────────────────────────────────────────────────
 
-const EpisodeList = ({ malId, anime = null, episodes = [] }) => {
+// Una pagina de episodios que viene del servidor (ver useEpisodePages), con su paginacion.
+const EpisodeList = ({ anime = null, episodes = [], pagination = null, page = 1, loading = false, sort = 'asc', onPage, onSort, malId }) => {
 
   const { t } = useTranslation();
-  const [extra, setExtra] = React.useState(0);
+  const top = React.useRef(null);
 
-  if (!episodes.length) return null;
+  const total = pagination?.total ?? 0;
 
-  const limit = episodes.length <= ALL_UP_TO ? episodes.length : FIRST + extra;
+  if (!loading && !episodes.length) return null;
+
   const fallback = anime ? (anime.banner ?? image(anime)) : null;
 
-  return (
-    <section className="flex flex-col gap-6">
-      <h2 className="flex items-baseline gap-3 text-[24px] md:text-[32px]">
-        {t('Episodes')}
-        <span className="text-sm font-medium text-muted tnum">{episodes.length}</span>
-      </h2>
+  // Cambiar de pagina lleva al inicio de la lista, no al de toda la ficha.
+  const goTo = (next) => {
+    onPage(next);
+    top.current?.scrollIntoView({ block: 'start' });
+  };
 
-      <ol className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
-        {episodes.slice(0, limit).map((episode) => (
+  return (
+    <section ref={top} className="flex scroll-mt-[calc(var(--nav-h)+1rem)] flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-baseline gap-3 text-[24px] md:text-[32px]">
+          {t('Episodes')}
+          {total > 0 && <span className="text-sm font-medium text-muted tnum">{total}</span>}
+        </h2>
+
+        {total > 1 && (
+          <button
+            type="button"
+            onClick={onSort}
+            className="inline-flex cursor-pointer items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:text-fg"
+          >
+            <Icon name="chevron-right" className={clsx('size-4 transition-transform', sort === 'desc' ? '-rotate-90' : 'rotate-90')} />
+            {sort === 'asc' ? 'Del primero' : 'Más recientes'}
+          </button>
+        )}
+      </div>
+
+      <ol className={clsx('grid grid-cols-1 gap-x-5 gap-y-3 transition-opacity sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4', loading && 'opacity-50')}>
+        {episodes.map((episode) => (
           <EpisodeCard key={episode.id} malId={malId} episode={episode} fallback={fallback} />
         ))}
       </ol>
 
-      {episodes.length > limit && (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button color="glass" size="sm" onClick={() => setExtra((current) => current + STEP)}>
-            Mostrar {Math.min(STEP, episodes.length - limit)} más
-          </Button>
-
-          <Button color="ghost" size="sm" onClick={() => setExtra(episodes.length)}>
-            Mostrar todos · {episodes.length - limit} restantes
-          </Button>
-        </div>
-      )}
+      <Pager page={page} pages={pagination?.pages ?? 1} onChange={goTo} />
     </section>
   )
 }

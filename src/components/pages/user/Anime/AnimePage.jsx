@@ -4,12 +4,12 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Context } from '../../../../context'
 import { animeThunk, recommendationsThunk, relatedThunk } from '../../../../store/slices/anime.slice'
-import { episodesThunk } from '../../../../store/slices/episodes.slice'
 import { commentsThunk } from '../../../../store/slices/comments.slice'
 import library_service from '../../../../services/library.services'
 import Rail from '../../../shared/Rail'
 import AnimeHeader from './partials/AnimeHeader'
 import EpisodeList from './partials/EpisodeList'
+import useEpisodePages from './partials/useEpisodePages'
 import Comments from './partials/Comments'
 import Related from './partials/Related'
 
@@ -21,7 +21,7 @@ export const AnimePage = () => {
   const { t } = useTranslation();
 
   const anime = useSelector(state => state.anime);
-  const episodes = useSelector(state => state.episodes);
+  const episodes = useEpisodePages(malId, auth);
 
   const [tracked, setTracked] = React.useState(false);
   const [favorited, setFavorited] = React.useState(false);
@@ -32,7 +32,6 @@ export const AnimePage = () => {
     setRelated([]);
     setRecommendations([]);
     dispatch(animeThunk(malId));
-    dispatch(episodesThunk(malId));
     dispatch(commentsThunk(malId));
     dispatch(recommendationsThunk(malId)).then(setRecommendations);
     dispatch(relatedThunk(malId)).then(setRelated);
@@ -78,14 +77,24 @@ export const AnimePage = () => {
         auth={auth}
         tracked={tracked}
         favorited={favorited}
-        firstEpisode={episodes[0]}
+        firstEpisode={episodes.first !== null ? { number: episodes.first } : null}
         onTrack={onTrack}
         onFavorite={onFavorite}
       />
 
       <Related items={related} />
 
-      <EpisodeList key={malId} malId={malId} anime={anime} episodes={episodes} />
+      <EpisodeList
+        malId={malId}
+        anime={anime}
+        episodes={episodes.data}
+        pagination={episodes.pagination}
+        page={episodes.page}
+        loading={episodes.loading}
+        sort={episodes.sort}
+        onPage={episodes.setPage}
+        onSort={episodes.toggleSort}
+      />
 
       <Rail title={t('Recommendations')} items={recommendations} />
 
