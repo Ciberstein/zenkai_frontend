@@ -64,9 +64,18 @@ const Admin = ({ children }) => {
 
   useTitle('Admin');
 
+  // La ventana no debe scrollear nunca aqui: los elementos con posicion absoluta o los menus que salen
+  // del marco alargan el documento y dejan scrollear hacia un fondo vacio. Solo scrollea el contenido.
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = previous; };
+  }, []);
+
   return (
     // La pagina no scrollea: la barra y el menu lateral se quedan quietos y solo el contenido se desplaza.
-    <div className="flex h-dvh flex-col overflow-hidden bg-bg text-fg">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-bg text-fg">
       <div className="shrink-0">
         <Navbar.Admin />
       </div>
