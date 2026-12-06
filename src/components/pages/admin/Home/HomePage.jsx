@@ -5,6 +5,8 @@ import { adminAnimeThunk } from '../../../../store/slices/admin.anime.slice'
 import { accountsThunk } from '../../../../store/slices/accounts.slice'
 import { logsThunk } from '../../../../store/slices/logs.slice'
 import { Context } from '../../../../context'
+import ActivityStats from './partials/ActivityStats'
+import CatalogStats from './partials/CatalogStats'
 
 // ─── Stat ─────────────────────────────────────────────────────────────────────
 
@@ -51,6 +53,10 @@ export const HomePage = () => {
         {admin && <Stat label="Cuentas" value={accounts.pagination?.total} to="/admin/accounts" />}
         {admin && <Stat label="Eventos" value={logs.pagination?.total} to="/admin/logs" />}
       </div>
+
+      {admin && <ActivityStats />}
+
+      <CatalogStats />
     </div>
   )
 }
