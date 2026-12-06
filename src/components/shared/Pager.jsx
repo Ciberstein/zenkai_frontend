@@ -31,14 +31,20 @@ const Step = ({ children, label, ...props }) => (
 );
 
 // Paginacion por paginas (la pide al servidor quien la usa). Oculta si solo hay una.
-// `onChange(numero)`; `around` = cuantas paginas a cada lado de la actual.
-const Pager = ({ page = 1, pages = 1, onChange, around = 1, className = '' }) => {
+// `onChange(numero)`; `around` = cuantas paginas a cada lado de la actual; `anchor` = ref a la que subir
+// al cambiar de pagina (el inicio de la lista, no el de toda la pagina).
+const Pager = ({ page = 1, pages = 1, onChange, around = 1, anchor = null, className = '' }) => {
 
   if (pages <= 1) return null;
 
+  const go = (next) => {
+    onChange(next);
+    anchor?.current?.scrollIntoView({ block: 'start' });
+  };
+
   return (
     <nav aria-label="Paginación" className={clsx('flex flex-wrap items-center justify-center gap-1.5', className)}>
-      <Step label="Página anterior" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+      <Step label="Página anterior" disabled={page <= 1} onClick={() => go(page - 1)}>
         <Icon name="chevron-left" className="size-4" />
       </Step>
 
@@ -50,7 +56,7 @@ const Pager = ({ page = 1, pages = 1, onChange, around = 1, className = '' }) =>
           type="button"
           aria-label={`Página ${item}`}
           aria-current={item === page ? 'page' : undefined}
-          onClick={() => item !== page && onChange(item)}
+          onClick={() => item !== page && go(item)}
           className={clsx(
             'cut-xs grid h-10 min-w-10 cursor-pointer place-items-center px-2 font-mono text-sm tnum transition-colors',
             item === page ? 'bg-accent font-bold text-accent-fg' : 'bg-surface text-muted ring-1 ring-inset ring-line hover:text-fg',
@@ -60,7 +66,7 @@ const Pager = ({ page = 1, pages = 1, onChange, around = 1, className = '' }) =>
         </button>
       ))}
 
-      <Step label="Página siguiente" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+      <Step label="Página siguiente" disabled={page >= pages} onClick={() => go(page + 1)}>
         <Icon name="chevron-right" className="size-4" />
       </Step>
     </nav>
