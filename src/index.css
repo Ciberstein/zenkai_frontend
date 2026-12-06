@@ -307,6 +307,12 @@
   @media (min-width: 1024px) { padding-inline: 2.5rem; }
 }
 
+/* El marco del reproductor llega hasta los bordes (viewport-fit=cover); en horizontal el notch o la
+   isla del iPhone quedan a los lados: el reproductor se mete dentro de la zona segura. */
+[data-player-stage] {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
 /* Reproductor "girado": movil en vertical sin bloqueo de orientacion (iPhone). Gira el marco 90 grados. */
 @media (orientation: portrait) {
   [data-player-stage][data-rotated] {

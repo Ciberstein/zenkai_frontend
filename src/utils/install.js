@@ -8,6 +8,9 @@ export const isStandalone = () =>
 
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent)
 
+// Solo iPhone: el iPad moderno se presenta como Mac y si tiene pantalla completa de verdad.
+export const isIPhone = () => /iphone|ipod/i.test(navigator.userAgent)
+
 export const canInstall = () => Boolean(deferred)
 
 export const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn) }

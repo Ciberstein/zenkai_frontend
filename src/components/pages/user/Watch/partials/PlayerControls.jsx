@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux'
 import Icon from '../../../../shared/Icon'
 import PlayerTopBar from './PlayerTopBar'
 import ShortcutsGuide from './ShortcutsGuide'
-import { isIOS, isStandalone } from '../../../../../utils/install'
+import { isIOS, isIPhone, isStandalone } from '../../../../../utils/install'
 import { isTV, remoteKey } from '../../../../../utils/tv'
 import { captionCss, formatTime, readCaptionStyle, readPrefs, savePref, sourceLabel } from '../../../../../utils/player.util'
 
@@ -406,6 +406,28 @@ const PlayerControls = ({
   const stage = () => wrapper.current?.closest('[data-player-stage]');
   const [turned, setTurned] = React.useState(false);
 
+  // iPhone: ni el reproductor nativo (se pierden los controles propios) ni el giro por CSS (iOS deja
+  // la barra de estado, porque el telefono sigue en vertical). El marco ya ocupa toda la pantalla, y al
+  // girar el telefono de verdad iOS oculta la barra solo. "Pantalla completa" aqui es ese modo: se
+  // pide girar el telefono y los controles de siempre siguen ahi. Vive en el marco (data-immersive)
+  // para sobrevivir al cambio de episodio, que vuelve a montar los controles.
+  const [immersive, setImmersiveState] = React.useState(false);
+  const [portrait, setPortrait] = React.useState(() => window.matchMedia('(orientation: portrait)').matches);
+
+  const setImmersive = (on) => {
+    stage()?.toggleAttribute('data-immersive', on);
+    setImmersiveState(on);
+  };
+
+  React.useEffect(() => {
+    setImmersiveState(Boolean(stage()?.hasAttribute('data-immersive')));
+
+    const query = window.matchMedia('(orientation: portrait)');
+    const onChange = () => setPortrait(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
   const setTurn = (on) => {
     const el = stage();
     if (el) el.toggleAttribute('data-rotated', on);
@@ -419,6 +441,7 @@ const PlayerControls = ({
     const touch = window.matchMedia('(pointer: coarse)').matches;
 
     if (turned) return setTurn(false);
+    if (touch && isIPhone()) return setImmersive(!immersive);
 
     if (document.fullscreenElement || document.webkitFullscreenElement) {
       Promise.resolve((document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document)).catch(() => {});
@@ -760,6 +783,21 @@ const PlayerControls = ({
         </div>
       )}
 
+      {/* iPhone en "pantalla completa" pero en vertical: lo que falta es girar el telefono */}
+      {immersive && portrait && (
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-6">
+          <div role="status" className="flex animate-fade-in flex-col items-center gap-2 bg-black/80 px-5 py-4 text-center">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-9 text-accent">
+              <rect x="7" y="2" width="10" height="16" rx="2" />
+              <path d="M3 14a9 9 0 0 0 9 8M21 10a9 9 0 0 0-5-7.5" />
+              <path d="m19 2.5-3 .5.5 3" />
+            </svg>
+            <p className="font-mono text-sm uppercase tracking-[0.14em] text-white">Gira el teléfono</p>
+            <p className="max-w-60 text-xs text-white/70">Si no gira, quita el bloqueo de rotación en el Centro de control.</p>
+          </div>
+        </div>
+      )}
+
       {/* Cabecera: volver a la serie */}
       <PlayerTopBar seriesTitle={seriesTitle} episodeLabel={episodeLabel} onClose={onClose} visible={visible}>{topActions}</PlayerTopBar>
 
@@ -808,8 +846,10 @@ const PlayerControls = ({
         onPointerEnter={() => { overBar.current = true; }}
         onPointerLeave={() => { overBar.current = false; }}
         className={clsx(
-          'absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-20 transition-[opacity,translate] duration-300 sm:px-6 sm:pb-6',
-          !visible && 'pointer-events-none translate-y-2 opacity-0',
+          // La barra va por encima de los botones de saltar (z-20) para que sus menus los tapen, pero
+          // su degradado (pt-20) cae sobre ellos: solo sus controles reciben clics, el fondo no.
+          'pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-20 transition-[opacity,translate] duration-300 sm:px-6 sm:pb-6',
+          visible ? '*:pointer-events-auto' : 'translate-y-2 opacity-0',
         )}
       >
         {/* Progreso: lo transcurrido a la izquierda de la barra y lo que falta a la derecha */}
@@ -935,8 +975,8 @@ const PlayerControls = ({
               </IconButton>
             )}
 
-            <IconButton box="size-9 sm:size-12" label={fs || turned ? 'Salir de pantalla completa (f)' : 'Pantalla completa (f)'} onClick={toggleFullscreen}>
-              <Icon name={fs || turned ? 'fullscreen-exit' : 'fullscreen'} className="size-5 sm:size-7" />
+            <IconButton box="size-9 sm:size-12" label={fs || turned || immersive ? 'Salir de pantalla completa (f)' : 'Pantalla completa (f)'} onClick={toggleFullscreen}>
+              <Icon name={fs || turned || immersive ? 'fullscreen-exit' : 'fullscreen'} className="size-5 sm:size-7" />
             </IconButton>
           </div>
 
