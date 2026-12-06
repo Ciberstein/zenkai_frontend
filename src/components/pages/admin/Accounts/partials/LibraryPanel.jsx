@@ -58,7 +58,18 @@ const LibraryPanel = ({ accountId }) => {
               {row.anime?.image && <img src={row.anime.image} alt="" loading="lazy" className="h-14 w-10 shrink-0 object-cover" />}
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold">{row.anime?.title ?? 'Anime eliminado'}</p>
+                {row.anime?.malId ? (
+                  <a
+                    href={`/anime/${row.anime.malId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate text-sm font-bold transition-colors hover:text-accent-text hover:underline"
+                  >
+                    {row.anime.title}
+                  </a>
+                ) : (
+                  <p className="truncate text-sm font-bold">{row.anime?.title ?? 'Anime eliminado'}</p>
+                )}
                 <p className="truncate text-[11px] text-muted">
                   {[row.anime?.type, row.anime?.year, row.anime?.episodesCount ? `${row.anime.episodesCount} eps` : null].filter(Boolean).join(' · ')}
                 </p>
