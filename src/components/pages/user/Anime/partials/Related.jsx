@@ -58,7 +58,7 @@ const Related = ({ items = [] }) => {
                 <li key={malId(item)} className="max-sm:w-full">
                   <Link
                     to={`/anime/${malId(item)}`}
-                    className="cut-sm cut-ring relative flex w-full items-center gap-3 bg-surface p-2 pr-4 transition-colors [--ring-color:var(--line)] hover:bg-surface-2 hover:[--ring-color:var(--accent)] sm:w-68"
+                    className="group/rel cut-sm cut-ring relative flex w-full items-center gap-3 bg-surface p-2 pr-4 transition-colors [--ring-color:var(--line)] hover:bg-surface-2 hover:[--ring-color:var(--accent)] sm:w-68"
                   >
                     <img
                       src={image(item)}
@@ -69,7 +69,7 @@ const Related = ({ items = [] }) => {
                     />
 
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="line-clamp-2 text-sm font-semibold leading-snug">{title(item)}</span>
+                      <span className="line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover/rel:animate-glitch group-hover/rel:text-accent-text">{title(item)}</span>
                       <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
                         {RELATIONS[item.relation] ?? item.relation}
                       </span>
