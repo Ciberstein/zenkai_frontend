@@ -58,7 +58,7 @@ const Related = ({ items = [] }) => {
                 <li key={malId(item)} className="max-sm:w-full">
                   <Link
                     to={`/anime/${malId(item)}`}
-                    className="cut-sm flex w-full items-center gap-3 border border-line bg-surface p-2 pr-4 transition-colors hover:border-accent/60 hover:bg-surface-2 sm:w-68"
+                    className="cut-sm cut-ring relative flex w-full items-center gap-3 bg-surface p-2 pr-4 transition-colors [--ring-color:var(--line)] hover:bg-surface-2 hover:[--ring-color:var(--accent)] sm:w-68"
                   >
                     <img
                       src={image(item)}
