@@ -132,6 +132,26 @@ const Player = ({
   const mediaKey = source ? `${source.url}-${cors}` : null;
   const sync = usePartySync(party, video, mediaKey);
 
+  // Punto de "mensaje nuevo" en el boton de la sala: aparece si llega un mensaje de otro con el panel
+  // cerrado y se quita al abrirlo. Los de sistema y los propios no cuentan.
+  const [unread, setUnread] = React.useState(false);
+  const lastSeen = React.useRef(null);
+  const joined = party?.status === 'joined';
+  const lastMessage = party?.chat?.at(-1) ?? null;
+
+  // Al entrar (o reconectar) llega el historial de golpe: ese no cuenta como nuevo. Va antes del
+  // siguiente efecto para que en el mismo ciclo ya lo tome como visto.
+  React.useEffect(() => { lastSeen.current = lastMessage?.id ?? null; }, [joined]);
+
+  React.useEffect(() => {
+    if (!lastMessage || lastMessage.id === lastSeen.current) return;
+    lastSeen.current = lastMessage.id;
+
+    if (!panel && !lastMessage.system && lastMessage.userId !== party?.youId) setUnread(true);
+  }, [lastMessage?.id]);
+
+  React.useEffect(() => { if (panel || !party?.active) setUnread(false); }, [panel, party?.active]);
+
   // Transmitir a la TV (AirPlay o Google Cast).
   const cast = useCast({
     video, mediaKey, source, isHls, episodeId: episode?.id, subtitles, audio, caption, cors,
@@ -500,12 +520,16 @@ const Player = ({
 
               {party && onStartParty && (
                 <IconButton
-                  label={party.active ? 'Sala para ver juntos' : 'Ver juntos'}
+                  label={party.active ? (unread ? 'Sala para ver juntos (mensaje nuevo)' : 'Sala para ver juntos') : 'Ver juntos'}
                   active={party.active && panel}
                   aria-expanded={party.active ? panel : undefined}
+                  className="relative"
                   onClick={toggleParty}
                 >
                   <Icon name="users" className="size-6" />
+                  {unread && (
+                    <span aria-hidden="true" className="absolute right-1 top-1 size-2.5 rounded-full bg-accent ring-2 ring-black/70" />
+                  )}
                 </IconButton>
               )}
             </>
