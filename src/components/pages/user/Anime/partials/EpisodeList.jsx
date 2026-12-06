@@ -117,7 +117,7 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1 py-0.5 sm:absolute sm:inset-x-0 sm:bottom-0 sm:px-3 sm:pb-3 sm:pt-8">
-          <p className={clsx('line-clamp-2 text-sm font-semibold transition-colors group-hover/ep:text-accent-text sm:line-clamp-1 sm:text-[15px] sm:[text-shadow:0_1px_6px_rgb(0_0_0/0.7)]', done ? 'text-muted sm:text-white/60' : 'text-fg sm:text-white')}>
+          <p className={clsx('line-clamp-2 text-sm font-semibold transition-colors group-hover/ep:animate-glitch group-hover/ep:text-accent-text sm:line-clamp-1 sm:text-[15px] sm:[text-shadow:0_1px_6px_rgb(0_0_0/0.7)]', done ? 'text-muted sm:text-white/60' : 'text-fg sm:text-white')}>
             <span className="tnum">{episode.number}.</span> {name}
           </p>
 
