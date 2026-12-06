@@ -1,8 +1,11 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { addComment } from '../../../../../store/slices/comments.slice'
+import { addComment, removeComment } from '../../../../../store/slices/comments.slice'
 import { Button, Checkbox, Textarea } from '../../../../material'
+import { Context } from '../../../../../context'
+import { API_ROUTES } from '../../../../../api/routes'
+import api from '../../../../../api/axios'
 import library_service from '../../../../../services/library.services'
 import formatDate from '../../../../../utils/formatDate'
 import Avatar from '../../../../shared/Avatar'
@@ -19,6 +22,19 @@ const Comments = ({ malId, auth }) => {
   const account = useSelector(state => state.account);
   const dispatch = useDispatch();
   const { t } = useTranslation();
+  const { staff } = React.useContext(Context.Admin);
+
+  // Moderacion en el sitio: el staff borra desde aqui (el backend rechaza el de alguien con mas autoridad).
+  const onRemove = async (comment) => {
+    if (!window.confirm('¿Eliminar este comentario?')) return;
+
+    try {
+      await api.delete(`${API_ROUTES.ADMIN}/comments/${comment.id}`);
+      dispatch(removeComment(comment.id));
+    } catch (err) {
+      window.alert(err.response?.data?.message ?? 'No se pudo eliminar');
+    }
+  };
 
   const onSubmit = async (event) => {
     event.preventDefault();
@@ -83,6 +99,15 @@ const Comments = ({ malId, auth }) => {
                 <span className="text-xs font-normal text-muted">
                   {formatDate(comment.createdAt)}
                 </span>
+                {staff && (
+                  <button
+                    type="button"
+                    onClick={() => onRemove(comment)}
+                    className="ml-auto cursor-pointer text-xs font-semibold text-red-400 transition-colors hover:text-red-300 hover:underline"
+                  >
+                    Eliminar
+                  </button>
+                )}
               </p>
 
               {comment.spoiler && !revealed.includes(comment.id) ? (

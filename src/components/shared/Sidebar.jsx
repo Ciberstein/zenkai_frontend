@@ -9,6 +9,7 @@ import { Context } from '../../context'
 const ITEMS = [
   { to: '/admin', label: 'Panel', end: true },
   { to: '/admin/catalog', label: 'Catalog' },
+  { to: '/admin/comments', label: 'Comentarios' },
   { to: '/admin/accounts', label: 'Cuentas', adminOnly: true },
   { to: '/admin/jobs', label: 'Tareas', adminOnly: true },
   { to: '/admin/logs', label: 'Logs', adminOnly: true },

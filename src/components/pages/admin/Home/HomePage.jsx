@@ -56,7 +56,7 @@ export const HomePage = () => {
 
       {admin && <ActivityStats />}
 
-      <CatalogStats />
+      {admin && <CatalogStats />}
     </div>
   )
 }

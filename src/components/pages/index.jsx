@@ -22,6 +22,7 @@ import { LinkPage as UserLink } from "./user/Link/LinkPage";
 import { HomePage as AdminHome } from "./admin/Home/HomePage";
 import { CatalogPage as AdminCatalog } from "./admin/Catalog/CatalogPage";
 import { EpisodesPage as AdminEpisodes } from "./admin/Episodes/EpisodesPage";
+import { CommentsPage as AdminComments } from "./admin/Comments/CommentsPage";
 import { AccountsPage as AdminAccounts } from "./admin/Accounts/AccountsPage";
 import { LogsPage as AdminLogs } from "./admin/Logs/LogsPage";
 import { JobsPage as AdminJobs } from "./admin/Jobs/JobsPage";
@@ -60,6 +61,7 @@ export const Admin = {
     Catalog: AdminCatalog,
     Episodes: AdminEpisodes,
     Accounts: AdminAccounts,
+    Comments: AdminComments,
     Logs: AdminLogs,
     Jobs: AdminJobs,
     Settings: AdminSettings,

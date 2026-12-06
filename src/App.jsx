@@ -73,6 +73,7 @@ function App() {
           <Route index element={<Admin.Pages.Home />} />
           <Route path="/admin/catalog" element={<Admin.Pages.Catalog />} />
           <Route path="/admin/catalog/:id" element={<Admin.Pages.Episodes />} />
+          <Route path="/admin/comments" element={<Admin.Pages.Comments />} />
 
           <Route element={<Protected.AdminOnly />} >
             <Route path="/admin/accounts" element={<Admin.Pages.Accounts />} />
