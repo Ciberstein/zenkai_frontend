@@ -118,6 +118,8 @@ const PlayerControls = ({
   const savedCaptions = useSelector((state) => state.account?.profile?.preferences?.subtitles);
   const captionStyle = React.useMemo(() => readCaptionStyle(savedCaptions), [savedCaptions]);   // el aspecto elegido en Ajustes
   const [stageHeight, setStageHeight] = React.useState(400);
+  // Reproductor pequeño (el video de la pagina de ver episodio en el telefono en vertical): menos aire y sin titulos.
+  const compact = stageHeight < 300;
   const [nearEnd, setNearEnd] = React.useState(false);
   const [active, setActive] = React.useState(null);    // segmento (intro/outro/recap) en curso
   const [autoSkip, setAutoSkip] = React.useState(() => readPrefs().autoSkip === true);
@@ -417,6 +419,7 @@ const PlayerControls = ({
   const setImmersive = (on) => {
     stage()?.toggleAttribute('data-immersive', on);
     setImmersiveState(on);
+    syncFull();
   };
 
   React.useEffect(() => {
@@ -428,10 +431,26 @@ const PlayerControls = ({
     return () => query.removeEventListener('change', onChange);
   }, []);
 
+  // El marco sabe si el reproductor esta "en grande" (pantalla completa del navegador, girado o modo
+  // inmersivo de iPhone): en el telefono en vertical, fuera de eso, la pagina muestra el video arriba
+  // y los episodios debajo (data-full lo desactiva; ver index.css).
+  const syncFull = () => {
+    const el = stage();
+    if (!el) return;
+
+    el.toggleAttribute(
+      'data-full',
+      Boolean(document.fullscreenElement ?? document.webkitFullscreenElement)
+        || el.hasAttribute('data-rotated')
+        || el.hasAttribute('data-immersive'),
+    );
+  };
+
   const setTurn = (on) => {
     const el = stage();
     if (el) el.toggleAttribute('data-rotated', on);
     setTurned(on);
+    syncFull();
   };
 
   const toggleFullscreen = () => {
@@ -532,6 +551,8 @@ const PlayerControls = ({
         stage()?.removeAttribute('data-rotated');
         setTurned(false);
       }
+
+      syncFull();
     };
 
     document.addEventListener('fullscreenchange', onChange);
@@ -802,7 +823,7 @@ const PlayerControls = ({
       )}
 
       {/* Cabecera: volver a la serie */}
-      <PlayerTopBar seriesTitle={seriesTitle} episodeLabel={episodeLabel} onClose={onClose} visible={visible}>{topActions}</PlayerTopBar>
+      <PlayerTopBar seriesTitle={compact ? null : seriesTitle} episodeLabel={compact ? null : episodeLabel} onClose={onClose} visible={visible}>{topActions}</PlayerTopBar>
 
       {/* Saltar intro / resumen / creditos: solo mientras dura el tramo */}
       {active && (
@@ -812,7 +833,8 @@ const PlayerControls = ({
           title="Saltar (s)"
           className={clsx(
             'cut cut-focus absolute right-4 z-10 flex cursor-pointer items-center gap-2 bg-white/15 px-5 py-3 font-display text-sm font-bold uppercase tracking-[0.08em] text-white backdrop-blur-md transition-[bottom,background-color,color] duration-300 hover:bg-accent hover:text-accent-fg sm:right-6',
-            visible ? 'bottom-32 sm:bottom-44' : 'bottom-8',
+            visible ? (compact ? 'bottom-24' : 'bottom-32 sm:bottom-44') : 'bottom-8',
+            compact && 'px-3! py-2! text-xs!',
           )}
         >
           {active.type === 'outro' && onNext ? 'Siguiente episodio' : SKIP_LABEL[active.type]}
@@ -828,7 +850,8 @@ const PlayerControls = ({
           title="Siguiente episodio (n)"
           className={clsx(
             'cut cut-focus absolute right-4 z-10 flex cursor-pointer items-center gap-2 bg-white/15 px-5 py-3 font-display text-sm font-bold uppercase tracking-[0.08em] text-white backdrop-blur-md transition-[bottom,background-color,color] duration-300 hover:bg-accent hover:text-accent-fg sm:right-6',
-            visible ? 'bottom-32 sm:bottom-44' : 'bottom-8',
+            visible ? (compact ? 'bottom-24' : 'bottom-32 sm:bottom-44') : 'bottom-8',
+            compact && 'px-3! py-2! text-xs!',
           )}
         >
           Siguiente episodio
@@ -851,7 +874,8 @@ const PlayerControls = ({
         className={clsx(
           // La barra va por encima de los botones de saltar (z-20) para que sus menus los tapen, pero
           // su degradado (pt-20) cae sobre ellos: solo sus controles reciben clics, el fondo no.
-          'pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-20 transition-[opacity,translate] duration-300 sm:px-6 sm:pb-6',
+          'pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 transition-[opacity,translate] duration-300 sm:px-6 sm:pb-6',
+          compact ? 'pt-8' : 'pt-20',
           visible ? '*:pointer-events-auto' : 'translate-y-2 opacity-0',
         )}
       >
@@ -906,7 +930,7 @@ const PlayerControls = ({
         </div>
 
         {/* Botones: el transporte va centrado, con el play en medio */}
-        <div className="relative mt-1.5 flex h-14 items-center justify-between sm:mt-4 sm:h-20">
+        <div className={clsx('relative flex items-center justify-between sm:mt-4 sm:h-20', compact ? 'mt-0 h-11' : 'mt-1.5 h-14')}>
           <div className="flex items-center">
             <div className={clsx('group/volume hidden items-center', !remote && 'sm:flex')}>
               <IconButton box="size-12" label={muted ? 'Activar sonido (m)' : 'Silenciar (m)'} onClick={toggleMute}>

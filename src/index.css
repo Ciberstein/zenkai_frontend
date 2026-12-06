@@ -313,6 +313,32 @@
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
+/* Ver episodio en el telefono en vertical, como Crunchyroll: el video fijo arriba en 16:9 y debajo la
+   informacion y la lista de episodios. En horizontal, a pantalla completa ("data-full"), en tablet o en
+   ordenador el video ocupa todo el marco y la informacion no se ve. */
+[data-player-stage] [data-player-box] { width: 100%; height: 100%; }
+[data-player-stage] [data-player-info] { display: none; }
+
+@media (orientation: portrait) and (max-width: 767px) {
+  [data-player-stage][data-page]:not([data-full]) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: env(safe-area-inset-top);
+    background: var(--bg);
+  }
+
+  [data-player-stage][data-page]:not([data-full]) [data-player-box] {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 10;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  [data-player-stage][data-page]:not([data-full]) [data-player-info] { display: block; }
+}
+
 /* Reproductor "girado": movil en vertical sin bloqueo de orientacion (iPhone). Gira el marco 90 grados. */
 @media (orientation: portrait) {
   [data-player-stage][data-rotated] {

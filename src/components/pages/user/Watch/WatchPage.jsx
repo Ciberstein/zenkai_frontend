@@ -7,6 +7,7 @@ import { image } from '../../../../utils/anime.util'
 import { animeThunk } from '../../../../store/slices/anime.slice'
 import { episodesThunk, episodeThunk } from '../../../../store/slices/episodes.slice'
 import LoginGate from './partials/LoginGate'
+import EpisodeInfo from './partials/EpisodeInfo'
 import Player from './partials/Player'
 import PlayerTopBar from './partials/PlayerTopBar'
 import useWatchParty from './partials/useWatchParty'
@@ -16,8 +17,11 @@ import useWatchParty from './partials/useWatchParty'
 // volver a la serie, cambiar de episodio y de servidor viven dentro del reproductor.
 // Es también el elemento que se pone a pantalla completa (data-player-stage): no se desmonta al
 // cambiar de episodio, así que la pantalla completa se mantiene aunque el reproductor se recargue.
-const Stage = ({ children }) => (
-  <div data-player-stage className="fixed inset-0 z-9999 overflow-hidden bg-black">{children}</div>
+//
+// `page`: el episodio listo. En el telefono en vertical el marco pasa a ser una pagina (video fijo
+// arriba y debajo la informacion y los episodios, como Crunchyroll); ver index.css.
+const Stage = ({ children, page = false }) => (
+  <div data-player-stage data-page={page || undefined} className="fixed inset-0 z-9999 overflow-hidden bg-black">{children}</div>
 )
 
 export const WatchPage = () => {
@@ -132,7 +136,9 @@ export const WatchPage = () => {
   const episodeLabel = `${t('Episode')} ${episode.number}${episode.title ? ` · ${episode.title}` : ''}`;
 
   return (
-    <Stage>
+    <Stage page>
+      <div data-player-box className="relative">
+        <div className="absolute inset-0">
       <Player
         episode={episode}
         source={source}
@@ -149,6 +155,19 @@ export const WatchPage = () => {
         onStartParty={startParty}
         onLeaveParty={leaveParty}
         partyLink={`${window.location.origin}/watch/${malId}/${number}${suffix}`}
+      />
+        </div>
+      </div>
+
+      <EpisodeInfo
+        malId={malId}
+        anime={anime}
+        episode={episode}
+        episodes={episodes}
+        previous={previous}
+        next={next}
+        onPick={go}
+        locked={!canChange}
       />
     </Stage>
   )
