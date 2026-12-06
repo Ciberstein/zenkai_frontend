@@ -35,3 +35,12 @@ export const recommendationsThunk = (malId) => async () => {
     .then((res) => res.data)
     .catch(() => []);
 };
+
+// Secuelas, precuelas, peliculas y demas entradas ligadas a la ficha.
+export const relatedThunk = (malId) => async () => {
+  const url = `${API_ROUTES.PUBLIC}/anime/${malId}/related`;
+  return await api
+    .get(url)
+    .then((res) => res.data)
+    .catch(() => []);
+};

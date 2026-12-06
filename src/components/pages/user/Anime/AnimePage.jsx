@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Context } from '../../../../context'
-import { animeThunk, recommendationsThunk } from '../../../../store/slices/anime.slice'
+import { animeThunk, recommendationsThunk, relatedThunk } from '../../../../store/slices/anime.slice'
 import { episodesThunk } from '../../../../store/slices/episodes.slice'
 import { commentsThunk } from '../../../../store/slices/comments.slice'
 import library_service from '../../../../services/library.services'
@@ -11,6 +11,7 @@ import Rail from '../../../shared/Rail'
 import AnimeHeader from './partials/AnimeHeader'
 import EpisodeList from './partials/EpisodeList'
 import Comments from './partials/Comments'
+import Related from './partials/Related'
 
 export const AnimePage = () => {
 
@@ -25,12 +26,16 @@ export const AnimePage = () => {
   const [tracked, setTracked] = React.useState(false);
   const [favorited, setFavorited] = React.useState(false);
   const [recommendations, setRecommendations] = React.useState([]);
+  const [related, setRelated] = React.useState([]);
 
   React.useEffect(() => {
+    setRelated([]);
+    setRecommendations([]);
     dispatch(animeThunk(malId));
     dispatch(episodesThunk(malId));
     dispatch(commentsThunk(malId));
     dispatch(recommendationsThunk(malId)).then(setRecommendations);
+    dispatch(relatedThunk(malId)).then(setRelated);
   }, [malId]);
 
   // Lo que ya tiene guardado: sin esto el boton siempre arranca en "Añadir a mi lista".
@@ -77,6 +82,8 @@ export const AnimePage = () => {
         onTrack={onTrack}
         onFavorite={onFavorite}
       />
+
+      <Related items={related} />
 
       <EpisodeList key={malId} malId={malId} anime={anime} episodes={episodes} />
 
