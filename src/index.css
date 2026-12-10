@@ -68,6 +68,51 @@
   --shadow-card: 0 24px 50px -20px rgb(0 0 0 / 0.9);
 }
 
+/* ─── Seccion +18 ─────────────────────────────────────────────────────────────
+   Misma estructura y mismas formas, otra atmosfera: del volt amarillo y el cian
+   de la cartelera pasa a un rosa neon sobre negro vino, con violeta para los
+   datos. Solo cambian los tokens, asi que cada componente se tine sin tocarlo.
+   Se activa con `data-site="adult"` en el marco del sitio. */
+[data-site="adult"] {
+  --bg: #f7ecf0;
+  --surface: #fdf6f8;
+  --surface-2: #f0dde4;
+  --fg: #1c0a12;
+  --fg-muted: #6f5461;
+  --line: #e0c4cf;
+  --accent: #ff2d6f;
+  --accent-fg: #ffffff;
+  --accent-text: #c4104c;
+  --data: #7c3aed;
+  --shadow-card: 0 18px 40px -18px rgb(120 10 50 / 0.4);
+}
+
+.dark [data-site="adult"] {
+  --bg: #0b0509;
+  --surface: #13080f;
+  --surface-2: #1f0e18;
+  --fg: #fff0f5;
+  --fg-muted: #b48c9d;
+  --line: #321626;
+  --accent: #ff2d6f;
+  --accent-fg: #ffffff;
+  --accent-text: #ff5c93;
+  --data: #c08bff;
+  --shadow-card: 0 24px 50px -20px rgb(40 0 20 / 0.95);
+}
+
+[data-site="adult"] ::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* Resplandor de fondo: neon rosa arriba y una nota violeta al costado. */
+@utility adult-glow {
+  background:
+    radial-gradient(60rem 28rem at 50% -8rem, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(34rem 26rem at 100% 12rem, color-mix(in srgb, var(--data) 14%, transparent), transparent 70%);
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

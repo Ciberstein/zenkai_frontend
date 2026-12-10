@@ -15,7 +15,7 @@ export const Brand = ({ name = 'Zenkai', className = '', kanji = true, to = '/' 
     className={clsx('group inline-flex items-center gap-3', className)}
   >
     <span className="cut-sm grid size-9 place-items-center bg-accent">
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="#07070a" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" className="size-5 stroke-accent-fg" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
         <path d="M6 6h12L7 18h12" />
       </svg>
     </span>

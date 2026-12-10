@@ -12,7 +12,9 @@ const KEY = 'adult_ok';
 
 const Notice = ({ title, text, children }) => (
   <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-24 text-center">
-    <p className="eyebrow">+18</p>
+    <span className="cut grid size-20 place-items-center bg-accent font-display text-3xl font-bold tracking-wider text-accent-fg">
+      18+
+    </span>
     <h1 className="font-display-tight text-3xl font-bold">{title}</h1>
     <p className="text-[15px] text-muted">{text}</p>
     <div className="flex items-center gap-3">{children}</div>

@@ -58,8 +58,11 @@ export const CatalogPage = ({ adult = false }) => {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        eyebrow={catalog.pagination?.total > 0 ? `${catalog.pagination.total.toLocaleString('es')} títulos` : null}
-        title={adult ? '+18' : t('Catalog')}
+        eyebrow={catalog.pagination?.total > 0
+          ? `${adult ? 'Biblioteca +18 · ' : ''}${catalog.pagination.total.toLocaleString('es')} títulos`
+          : (adult ? 'Biblioteca +18' : null)}
+        title={adult ? 'Solo adultos' : t('Catalog')}
+        description={adult ? 'Contenido explícito, en un sitio aparte del catálogo normal.' : null}
       />
 
       {adult && (

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -58,6 +58,7 @@ const User = ({ auth }) => {
   }, []);
 
   const name = config?.['project_name'] ?? 'Zenkai';
+  const adult = useLocation().pathname.startsWith('/adult');
 
   return (
     <>
@@ -70,7 +71,13 @@ const User = ({ auth }) => {
         )}
       >
         <nav className="mx-auto flex h-full max-w-375 items-center gap-2 px-4 sm:px-6 lg:px-10">
-          <Brand name={name} className="mr-4 lg:mr-8" />
+          <Brand name={name} kanji={!adult} className={adult ? 'mr-2' : 'mr-4 lg:mr-8'} />
+
+          {adult && (
+            <span className="cut-xs mr-4 bg-accent px-2 py-1 font-display text-[11px] font-bold leading-none tracking-[0.14em] text-accent-fg lg:mr-8">
+              +18
+            </span>
+          )}
 
           <ul className="hidden items-center gap-1 md:flex">
             {LINKS.map(({ to, label, end }) => (

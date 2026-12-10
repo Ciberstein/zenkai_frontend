@@ -33,8 +33,16 @@ const User = ({ children, auth = false }) => {
 
   useTitle();
 
+  // La biblioteca +18 se viste distinta: mismo marco, otros colores y un resplandor de fondo.
+  const adult = useLocation().pathname.startsWith('/adult');
+
   return (
-    <div className="flex min-h-screen flex-col bg-bg pb-20 text-fg md:pb-0">
+    <div
+      data-site={adult ? 'adult' : undefined}
+      className="isolate flex min-h-screen flex-col bg-bg pb-20 text-fg md:pb-0"
+    >
+      {adult && <div aria-hidden="true" className="adult-glow pointer-events-none fixed inset-0 -z-10" />}
+
       <Navbar.User auth={auth} />
 
       <main className="gutter min-w-0 flex-1 pt-[calc(var(--nav-h)+1.5rem)]">
