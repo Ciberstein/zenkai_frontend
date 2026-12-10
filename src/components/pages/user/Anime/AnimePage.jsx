@@ -12,6 +12,7 @@ import EpisodeList from './partials/EpisodeList'
 import useEpisodePages from './partials/useEpisodePages'
 import Comments from './partials/Comments'
 import Related from './partials/Related'
+import { Navigate } from 'react-router-dom'
 
 export const AnimePage = () => {
 
@@ -69,6 +70,8 @@ export const AnimePage = () => {
   };
 
   if (!anime) return null;
+  // Titulo que el servidor niega (+18 sin rol) o que no existe: se vuelve al inicio sin mas.
+  if (anime.blocked) return <Navigate to="/" replace />;
 
   return (
     <div className="flex flex-col gap-14">

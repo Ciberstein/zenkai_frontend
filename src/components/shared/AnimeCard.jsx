@@ -31,6 +31,7 @@ const AnimeCard = ({ anime, progress = null, rank = null, lang = 'es', className
   return (
     <Link
       to={`/anime/${id}`}
+      state={anime?.adult ? { adult: true } : undefined}
       aria-label={name}
       className={clsx('group/card flex flex-col gap-3 outline-offset-4', className)}
     >

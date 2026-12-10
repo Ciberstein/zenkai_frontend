@@ -1,5 +1,5 @@
 import React from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Context } from '../../../../context'
@@ -7,6 +7,7 @@ import { image } from '../../../../utils/anime.util'
 import { animeThunk } from '../../../../store/slices/anime.slice'
 import { episodesThunk, episodeThunk } from '../../../../store/slices/episodes.slice'
 import LoginGate from './partials/LoginGate'
+
 import EpisodeInfo from './partials/EpisodeInfo'
 import Player from './partials/Player'
 import PlayerTopBar from './partials/PlayerTopBar'
@@ -120,6 +121,8 @@ export const WatchPage = () => {
       </Stage>
     )
   }
+
+  if (anime?.blocked && anime.mal_id === Number(malId)) return <Navigate to="/" replace />;
 
   if (!episode) {
     return (

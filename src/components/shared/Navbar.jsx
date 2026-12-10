@@ -1,5 +1,7 @@
 import React from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
+import useAdultSite from '../../../hooks/useAdultSite'
+import useAdultAccess from '../../../hooks/useAdultAccess'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +21,7 @@ const LINKS = [
   { to: '/catalog', label: 'Catalog' },
   { to: '/seasons', label: 'Seasons' },
   { to: '/schedule', label: 'Schedule' },
-  { to: '/adult', label: 'Adult' },
+  { to: '/adult', label: 'Adult', adult: true },
 ];
 
 // Barra inferior del movil: los cinco destinos de uso diario, al alcance del
@@ -58,7 +60,8 @@ const User = ({ auth }) => {
   }, []);
 
   const name = config?.['project_name'] ?? 'Zenkai';
-  const adult = useLocation().pathname.startsWith('/adult');
+  const adult = useAdultSite();
+  const access = useAdultAccess();
 
   return (
     <>
@@ -80,7 +83,7 @@ const User = ({ auth }) => {
           )}
 
           <ul className="hidden items-center gap-1 md:flex">
-            {LINKS.map(({ to, label, end }) => (
+            {LINKS.filter((link) => !link.adult || access.allowed).map(({ to, label, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}

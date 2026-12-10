@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import Brand from './Brand'
+import useAdultAccess from '../../../hooks/useAdultAccess'
 import * as app from '../../utils/install.js'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -14,7 +15,7 @@ const GROUPS = [
       { to: '/catalog', label: 'Catalog' },
       { to: '/seasons', label: 'Seasons' },
       { to: '/schedule', label: 'Schedule' },
-      { to: '/adult', label: 'Adult' },
+      { to: '/adult', label: 'Adult', adult: true },
       { to: '/search', label: 'Search' },
     ],
   },
@@ -69,6 +70,7 @@ const InstallApp = () => {
 const User = () => {
 
   const config = useSelector(state => state.config);
+  const access = useAdultAccess();
   const { t, i18n } = useTranslation();
 
   const name = config?.['project_name'] ?? 'Zenkai';
@@ -96,7 +98,7 @@ const User = () => {
               {group.title}
             </h2>
             <ul className="flex flex-col gap-2.5">
-              {group.links.map(({ to, label }) => (
+              {group.links.filter((link) => !link.adult || access.allowed).map(({ to, label }) => (
                 <li key={to}>
                   <Link to={to} className="text-sm text-fg/80 transition-colors hover:text-accent-text">
                     {t(label)}

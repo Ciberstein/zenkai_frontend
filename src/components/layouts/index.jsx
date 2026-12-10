@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import Navbar from '../shared/Navbar'
 import Sidebar from '../shared/Sidebar'
 import Footer from '../shared/Footer'
+import useAdultSite from '../../../hooks/useAdultSite'
 
 // ─── useTitle ─────────────────────────────────────────────────────────────────
 
@@ -34,7 +35,7 @@ const User = ({ children, auth = false }) => {
   useTitle();
 
   // La biblioteca +18 se viste distinta: mismo marco, otros colores y un resplandor de fondo.
-  const adult = useLocation().pathname.startsWith('/adult');
+  const adult = useAdultSite();
 
   return (
     <div
@@ -63,7 +64,14 @@ const Watch = ({ children }) => {
 
   useTitle('Watch');
 
-  return <div className="dark bg-black text-fg">{children}</div>
+  const adult = useAdultSite();
+
+  // Los tokens del tema +18 van en un nivel interior: `.dark` ya esta en el marco de fuera.
+  return (
+    <div className="dark bg-black">
+      <div data-site={adult ? 'adult' : undefined} className="text-fg">{children}</div>
+    </div>
+  )
 }
 
 // ─── Admin ────────────────────────────────────────────────────────────────────
