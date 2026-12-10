@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { catalogThunk } from '../../../../store/slices/catalog.slice'
-import { PosterGridSkeleton } from '../../../material'
+import { Input, PosterGridSkeleton } from '../../../material'
+import useDebounce from '../../../../../hooks/useDebounce'
 import Pager from '../../../shared/Pager'
 import PageHeader from '../../../shared/PageHeader'
 import Filters from './partials/Filters'
@@ -20,6 +21,7 @@ export const CatalogPage = ({ adult = false }) => {
   const loader = useSelector(state => state.loader);
 
   const [filters, setFilters] = React.useState(() => ({
+    q: params.get('q') ?? '',
     genres: params.get('genres') ?? '',
     type: params.get('type') ?? '',
     status: params.get('status') ?? '',
@@ -27,6 +29,15 @@ export const CatalogPage = ({ adult = false }) => {
     sort: params.get('sort') ?? '',
     page: Math.max(1, Number(params.get('page')) || 1),
   }));
+
+  // La seccion +18 tiene su propio buscador; el catalogo normal usa /search.
+  const [query, setQuery] = React.useState(filters.q);
+  const debounced = useDebounce(query);
+
+  React.useEffect(() => {
+    if (!adult || debounced.trim() === filters.q) return;
+    setFilters((prev) => ({ ...prev, q: debounced.trim(), page: 1 }));
+  }, [debounced]);
 
   // Los filtros viven en la URL para que la vista se pueda compartir y el boton
   // atras del navegador devuelva lo mismo.
@@ -50,6 +61,19 @@ export const CatalogPage = ({ adult = false }) => {
         eyebrow={catalog.pagination?.total > 0 ? `${catalog.pagination.total.toLocaleString('es')} títulos` : null}
         title={adult ? '+18' : t('Catalog')}
       />
+
+      {adult && (
+        <Input
+          full
+          size="lg"
+          className="focus-within:border-line!"
+          name="q"
+          type="search"
+          placeholder="Buscar en +18…"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      )}
 
       <Filters value={filters} onChange={setFilters} />
 
