@@ -9,7 +9,8 @@ import PageHeader from '../../../shared/PageHeader'
 import Filters from './partials/Filters'
 import Grid from './partials/Grid'
 
-export const CatalogPage = () => {
+// Con `adult` es la seccion +18: misma grilla y filtros, pero pide solo lo marcado como adulto.
+export const CatalogPage = ({ adult = false }) => {
 
   const [params, setParams] = useSearchParams();
   const dispatch = useDispatch();
@@ -32,8 +33,8 @@ export const CatalogPage = () => {
   React.useEffect(() => {
     const clean = Object.fromEntries(Object.entries(filters).filter(([, value]) => value));
     setParams(clean, { replace: true });
-    dispatch(catalogThunk(clean));
-  }, [filters]);
+    dispatch(catalogThunk(adult ? { ...clean, adult: 'only' } : clean));
+  }, [filters, adult]);
 
   const top = React.useRef(null);
 
@@ -47,7 +48,7 @@ export const CatalogPage = () => {
     <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow={catalog.pagination?.total > 0 ? `${catalog.pagination.total.toLocaleString('es')} títulos` : null}
-        title={t('Catalog')}
+        title={adult ? '+18' : t('Catalog')}
       />
 
       <Filters value={filters} onChange={setFilters} />

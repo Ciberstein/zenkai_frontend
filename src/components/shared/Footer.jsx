@@ -14,6 +14,7 @@ const GROUPS = [
       { to: '/catalog', label: 'Catalog' },
       { to: '/seasons', label: 'Seasons' },
       { to: '/schedule', label: 'Schedule' },
+      { to: '/adult', label: 'Adult' },
       { to: '/search', label: 'Search' },
     ],
   },

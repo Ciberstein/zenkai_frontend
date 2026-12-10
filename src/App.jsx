@@ -50,6 +50,7 @@ function App() {
         <Route path="/" element={<Protected.User />} >
           <Route index element={<User.Pages.Home />} />
           <Route path="/catalog" element={<User.Pages.Catalog />} />
+          <Route path="/adult" element={<User.Pages.Adult />} />
           <Route path="/search" element={<User.Pages.Search />} />
           <Route path="/seasons/:year?/:season?" element={<User.Pages.Seasons />} />
           <Route path="/schedule" element={<User.Pages.Schedule />} />

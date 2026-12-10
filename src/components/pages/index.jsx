@@ -6,6 +6,7 @@ import { RecoveryPage as AuthRecovery } from "./auth/Recovery/RecoveryPage";
 // User Routes
 import { HomePage as UserHome } from "./user/Home/HomePage";
 import { CatalogPage as UserCatalog } from "./user/Catalog/CatalogPage";
+import { AdultPage as UserAdult } from "./user/Adult/AdultPage";
 import { SearchPage as UserSearch } from "./user/Search/SearchPage";
 import { SeasonsPage as UserSeasons } from "./user/Seasons/SeasonsPage";
 import { SchedulePage as UserSchedule } from "./user/Schedule/SchedulePage";
@@ -41,6 +42,7 @@ export const User = {
   Pages: {
     Home: UserHome,
     Catalog: UserCatalog,
+    Adult: UserAdult,
     Search: UserSearch,
     Seasons: UserSeasons,
     Schedule: UserSchedule,

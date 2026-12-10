@@ -19,6 +19,7 @@ const LINKS = [
   { to: '/catalog', label: 'Catalog' },
   { to: '/seasons', label: 'Seasons' },
   { to: '/schedule', label: 'Schedule' },
+  { to: '/adult', label: 'Adult' },
 ];
 
 // Barra inferior del movil: los cinco destinos de uso diario, al alcance del
