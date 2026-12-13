@@ -97,6 +97,9 @@ export const AnimePage = () => {
         sort={episodes.sort}
         onPage={episodes.setPage}
         onSort={episodes.toggleSort}
+        fillers={episodes.fillers}
+        hideFiller={episodes.hideFiller}
+        onFiller={episodes.toggleFiller}
       />
 
       <Rail title={t('Recommendations')} items={recommendations} />

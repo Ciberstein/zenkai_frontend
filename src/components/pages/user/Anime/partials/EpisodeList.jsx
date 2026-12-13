@@ -89,9 +89,9 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
             </span>
           </span>
 
-          {episode.filler && (
+          {(episode.filler || episode.recap) && (
             <span className="absolute left-2 top-2 bg-black/75 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-data">
-              {t('Filler', 'Relleno')}
+              {episode.filler ? t('Filler', 'Relleno') : t('Recap', 'Resumen')}
             </span>
           )}
 
@@ -129,14 +129,15 @@ const EpisodeCard = ({ malId, episode, fallback }) => {
 // ─── EpisodeList ──────────────────────────────────────────────────────────────
 
 // Una pagina de episodios que viene del servidor (ver useEpisodePages), con su paginacion.
-const EpisodeList = ({ anime = null, episodes = [], pagination = null, page = 1, loading = false, sort = 'asc', onPage, onSort, malId }) => {
+const EpisodeList = ({ anime = null, episodes = [], pagination = null, page = 1, loading = false, sort = 'asc', onPage, onSort, malId, fillers = 0, hideFiller = false, onFiller }) => {
 
   const { t } = useTranslation();
   const top = React.useRef(null);
 
   const total = pagination?.total ?? 0;
 
-  if (!loading && !episodes.length) return null;
+  // Si todo es relleno y esta oculto, la seccion sigue para poder volver a mostrarlo.
+  if (!loading && !episodes.length && !fillers) return null;
 
   const fallback = anime ? (anime.banner ?? image(anime)) : null;
 
@@ -154,6 +155,20 @@ const EpisodeList = ({ anime = null, episodes = [], pagination = null, page = 1,
           {total > 0 && <span className="text-sm font-medium text-muted tnum">{total}</span>}
         </h2>
 
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        {fillers > 0 && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={hideFiller}
+            onClick={onFiller}
+            className={clsx('inline-flex cursor-pointer items-center gap-2 font-mono text-xs uppercase tracking-wider transition-colors hover:text-fg', hideFiller ? 'text-accent-text' : 'text-muted')}
+          >
+            <span aria-hidden="true" className={clsx('flex h-4 w-7 border border-current p-0.5', hideFiller && 'justify-end')}><span className="h-full w-2.5 bg-current" /></span>
+            Ocultar relleno ({fillers})
+          </button>
+        )}
+
         {total > 1 && (
           <button
             type="button"
@@ -164,6 +179,7 @@ const EpisodeList = ({ anime = null, episodes = [], pagination = null, page = 1,
             {sort === 'asc' ? 'Del primero' : 'Más recientes'}
           </button>
         )}
+        </div>
       </div>
 
       <ol className={clsx('grid grid-cols-1 gap-x-5 gap-y-3 transition-opacity sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4', loading && 'opacity-50')}>

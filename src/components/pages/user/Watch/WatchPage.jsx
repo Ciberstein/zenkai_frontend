@@ -7,6 +7,7 @@ import { image } from '../../../../utils/anime.util'
 import { animeThunk } from '../../../../store/slices/anime.slice'
 import { episodesThunk, episodeThunk } from '../../../../store/slices/episodes.slice'
 import LoginGate from './partials/LoginGate'
+import useHideFiller from '../../../../../hooks/useHideFiller'
 
 import EpisodeInfo from './partials/EpisodeInfo'
 import Player from './partials/Player'
@@ -39,6 +40,7 @@ export const WatchPage = () => {
 
   const [episode, setEpisode] = React.useState(null);
   const [source, setSource] = React.useState(null);
+  const [hideFiller] = useHideFiller();
 
   // Ver juntos: ?party=CODIGO mete esta pagina en una sala. El codigo se conserva al cambiar de episodio.
   const [search, setSearch] = useSearchParams();
@@ -70,8 +72,10 @@ export const WatchPage = () => {
   }, [malId, number]);
 
   const index = episodes.findIndex((item) => item.number === Number(number));
-  const previous = index > 0 ? episodes[index - 1] : null;
-  const next = index >= 0 && index < episodes.length - 1 ? episodes[index + 1] : null;
+  // Con "Ocultar relleno", anterior/siguiente (y el paso automatico) se saltan esos episodios.
+  const playable = (item) => !(hideFiller && item.filler);
+  const previous = index > 0 ? episodes.slice(0, index).reverse().find(playable) ?? null : null;
+  const next = index >= 0 ? episodes.slice(index + 1).find(playable) ?? null : null;
 
   // En una sala solo el anfitrion cambia de episodio (los demas lo siguen).
   const inRoom = party.active && party.status !== 'error';
