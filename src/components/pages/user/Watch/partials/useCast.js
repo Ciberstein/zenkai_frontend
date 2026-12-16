@@ -157,8 +157,13 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
     // usa el del menu, y la TV recibe el manifiesto con ese audio como predeterminado.
     const chosen = pick ?? (current.isHls ? current.audio?.tracks?.find((item) => item.key === current.audio.current && item.dir) : null) ?? null;
 
-    const api = import.meta.env.VITE_API_URL ?? '';
-    const url = chosen && current.episodeId ? `${api}/cast/${current.episodeId}/master.m3u8?audio=${encodeURIComponent(chosen.dir)}` : null;
+    // La TV pide este manifiesto por su cuenta: si la API esta en localhost (desarrollo) no puede llegar
+    // y se queda en el logo para siempre. En ese caso se manda el manifiesto original del bucket.
+    const base = new URL(import.meta.env.VITE_API_URL || '/', window.location.origin);
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+    const url = chosen && current.episodeId && !local
+      ? `${base.href.replace(/\/$/, '')}/cast/${current.episodeId}/master.m3u8?audio=${encodeURIComponent(chosen.dir)}`
+      : null;
 
     const { media, list, audioIds } = mediaFor(current, url);
     const request = new chrome.cast.media.LoadRequest(media);
