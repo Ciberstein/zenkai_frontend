@@ -95,6 +95,7 @@ const PlayerControls = ({
   segments = [],
   sources = [], source = null, onSource = () => {},
   topActions = null,
+  enhance = null,   // mejora de imagen con IA (Premium, videos de baja resolucion): { on, supported, error, onToggle }
   remote = false,   // suena en la TV: el volumen es el de la TV y no se maneja desde aqui
 }) => {
 
@@ -1033,6 +1034,26 @@ const PlayerControls = ({
                     value={String(levels.current)}
                     onSelect={onLevel}
                   />
+                  {enhance && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enhance.on && !enhance.error}
+                      disabled={!enhance.supported}
+                      onClick={enhance.onToggle}
+                      className="flex w-full cursor-pointer flex-col gap-1 px-3 py-2.5 text-left text-sm text-white/85 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span className="flex w-full items-center justify-between gap-3">
+                        Mejorar imagen (IA)
+                        <span className={clsx('relative h-4 w-7 shrink-0 transition-colors', enhance.on && !enhance.error ? 'bg-accent' : 'bg-white/25')}>
+                          <span className={clsx('absolute top-0.5 size-3 bg-white transition-[left]', enhance.on && !enhance.error ? 'left-3.5' : 'left-0.5')} />
+                        </span>
+                      </span>
+                      <span className="text-xs text-white/50">
+                        {!enhance.supported ? 'Tu navegador no admite WebGPU' : enhance.error ?? 'Escala el video con la GPU. Gasta más batería'}
+                      </span>
+                    </button>
+                  )}
                   {segments.length > 0 && (
                     <button
                       type="button"

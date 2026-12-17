@@ -10,6 +10,8 @@ import PartyPanel from './PartyPanel'
 import usePartySync from './usePartySync'
 import useCast from './useCast'
 import CastBackdrop from './CastBackdrop'
+import useUpscale, { LOW_HEIGHT, supported as gpuSupported } from './useUpscale'
+import { ROLES } from '../../../../../utils/roles'
 
 const REPORT_EVERY_MS = 15000;
 
@@ -158,6 +160,21 @@ const Player = ({
     title: seriesTitle, subtitle: episodeLabel, image: episode?.thumbnail ?? null,
   });
 
+  // Mejora de imagen en el navegador (Premium): solo cuando lo mejor que ofrece el episodio es menor de
+  // 720p, apagada de serie, y la eleccion se recuerda. No aplica mientras se transmite a la TV.
+  const premium = useSelector((state) => (state.account?.authority ?? 0) >= ROLES.PREMIUM);
+  const [nativeHeight, setNativeHeight] = React.useState(0);
+  const [enhanceOn, setEnhanceOn] = React.useState(() => readPrefs().enhance === true);
+  const canvas = React.useRef(null);
+
+  // En HLS la mejor calidad del manifiesto (no la que se esta viendo, que baja y sube sola); en mp4, la del video.
+  const bestHeight = isHls ? Math.max(0, ...levels.list.map((level) => parseInt(level.label, 10) || 0)) : nativeHeight;
+  const lowRes = bestHeight > 0 && bestHeight < LOW_HEIGHT;
+  const enhanceAllowed = premium && lowRes && !cast.remoteControl;
+  const enhance = useUpscale({ video, canvas, active: enhanceAllowed && enhanceOn });
+
+  const toggleEnhance = () => setEnhanceOn((on) => { savePref('enhance', !on); return !on; });
+
   const toggleParty = async () => {
     if (party.active) return setPanel((open) => !open);
 
@@ -202,6 +219,8 @@ const Player = ({
   // Retoma donde se dejo, salvo que ya se haya visto entero: reabrir un
   // episodio terminado debe empezar desde el principio, no en los creditos.
   const onLoadedMetadata = () => {
+    setNativeHeight(video.current?.videoHeight ?? 0);
+
     const saved = episode?.history;
 
     // En una sala manda la posicion compartida, no donde se quedo este usuario.
@@ -463,6 +482,10 @@ const Player = ({
         ))}
       </video>
 
+      {enhanceAllowed && enhanceOn && !enhance.error && (
+        <canvas ref={canvas} className="pointer-events-none absolute inset-0 size-full object-contain" />
+      )}
+
       {remote && !failed && <CastBackdrop device={cast.device} image={episode?.thumbnail ?? null} error={cast.error} />}
 
       {failed ? (
@@ -494,6 +517,7 @@ const Player = ({
           onClose={onClose}
           audio={remote ? { ...audio, current: cast.audioKey ?? audio.current } : audio}
           remote={remote}
+          enhance={premium && lowRes && !remote ? { on: enhanceOn, supported: gpuSupported(), error: enhance.error, onToggle: toggleEnhance } : null}
           levels={remote ? { list: [], current: -1 } : levels}
           captions={captions}
           caption={caption}
