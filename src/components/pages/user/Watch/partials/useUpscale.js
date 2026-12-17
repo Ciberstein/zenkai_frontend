@@ -34,7 +34,7 @@ export const supported = () => typeof navigator !== 'undefined' && Boolean(navig
 
 // Arranca el reescalado de `video` en `canvas`. Devuelve { stop }. Lanza si WebGPU o el video no lo permiten.
 const start = async (video, canvas, fail) => {
-  const { CNNx2M } = await import('anime4k-webgpu');
+  const { ModeA } = await import('anime4k-webgpu');
 
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) throw new Error('Tu navegador no puede usar la GPU para esto');
@@ -79,7 +79,14 @@ const start = async (video, canvas, fail) => {
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
     });
 
-    pipeline = new CNNx2M({ device, inputTexture: input });
+    // Modo A de Anime4K: primero limpia (restaura) y luego escala x2. Es el que mas se nota; CNNx2M solo escala
+    // y apenas se distingue del escalado normal del navegador.
+    pipeline = new ModeA({
+      device,
+      inputTexture: input,
+      nativeDimensions: { width, height },
+      targetDimensions: { width: width * 2, height: height * 2 },
+    });
     bind = device.createBindGroup({ layout, entries: [
       { binding: 0, resource: sampler },
       { binding: 1, resource: pipeline.getOutputTexture().createView() },
