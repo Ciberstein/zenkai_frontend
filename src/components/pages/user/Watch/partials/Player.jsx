@@ -163,12 +163,24 @@ const Player = ({
   // Mejora de imagen en el navegador (Premium): solo cuando lo mejor que ofrece el episodio es menor de
   // 720p, apagada de serie, y la eleccion se recuerda. No aplica mientras se transmite a la TV.
   const premium = useSelector((state) => (state.account?.authority ?? 0) >= ROLES.PREMIUM);
+
+  // Altura maxima que permite el plan (null = sin tope). Sin cuenta cargada se trata como gratuita.
+  const maxHeight = useSelector((state) => (state.account?.entitlements ? state.account.entitlements.maxHeight : 720));
   const [nativeHeight, setNativeHeight] = React.useState(0);
   const [enhanceOn, setEnhanceOn] = React.useState(() => readPrefs().enhance === true);
   const canvas = React.useRef(null);
 
   // En HLS la mejor calidad del manifiesto (no la que se esta viendo, que baja y sube sola); en mp4, la del video.
-  const bestHeight = isHls ? Math.max(0, ...levels.list.map((level) => parseInt(level.label, 10) || 0)) : nativeHeight;
+  // Las calidades que el plan deja elegir. Si el episodio no tiene ninguna por debajo del tope
+  // (p. ej. solo existe 1080p) se ofrecen todas: dejarlo sin imagen seria peor que el tope.
+  const allowedLevels = React.useMemo(() => {
+    if (maxHeight === null) return levels.list;
+
+    const within = levels.list.filter((level) => (parseInt(level.label, 10) || 0) <= maxHeight);
+    return within.length ? within : levels.list;
+  }, [levels.list, maxHeight]);
+
+  const bestHeight = isHls ? Math.max(0, ...allowedLevels.map((level) => parseInt(level.label, 10) || 0)) : nativeHeight;
   const lowRes = bestHeight > 0 && bestHeight < LOW_HEIGHT;
   const enhanceAllowed = premium && lowRes && !cast.remoteControl;
   const enhance = useUpscale({ video, canvas, active: enhanceAllowed && enhanceOn });
@@ -399,6 +411,20 @@ const Player = ({
     savePref('audio', audio.tracks.find((track) => track.key === key)?.lang ?? null);
   };
 
+  // El modo automatico de hls.js tambien respeta el tope: se limita al nivel mas alto permitido.
+  React.useEffect(() => {
+    const instance = hls.current;
+    if (!instance || !levels.list.length) return;
+
+    const allowed = instance.levels
+      .map((level, index) => ({ height: level.height, index }))
+      .filter((level) => maxHeight === null || level.height <= maxHeight);
+
+    instance.autoLevelCapping = allowed.length && allowed.length < instance.levels.length
+      ? Math.max(...allowed.map((level) => level.index))
+      : -1;
+  }, [levels.list, maxHeight]);
+
   const chooseLevel = (key) => {
     if (!hls.current || remote) return;
     hls.current.currentLevel = Number(key);
@@ -518,7 +544,7 @@ const Player = ({
           audio={remote ? { ...audio, current: cast.audioKey ?? audio.current } : audio}
           remote={remote}
           enhance={premium && lowRes && !remote ? { on: enhanceOn, supported: gpuSupported(), error: enhance.error, onToggle: toggleEnhance } : null}
-          levels={remote ? { list: [], current: -1 } : levels}
+          levels={remote ? { list: [], current: -1 } : { ...levels, list: allowedLevels }}
           captions={captions}
           caption={caption}
           onAudio={chooseAudio}
