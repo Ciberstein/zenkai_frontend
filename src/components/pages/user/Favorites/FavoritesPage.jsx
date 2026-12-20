@@ -39,7 +39,7 @@ export const FavoritesPage = () => {
         <div className="stagger grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {favorites.data.map((favorite) => (
             <div key={favorite.id} className="flex flex-col gap-2">
-              <AnimeCard anime={favorite.anime} />
+              <AnimeCard anime={favorite.anime} actions={false} />
               <button
                 type="button"
                 onClick={() => onRemove(favorite.anime)}

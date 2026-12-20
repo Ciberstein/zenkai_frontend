@@ -13,6 +13,7 @@ import genres from "./slices/genres.slice";
 import history from "./slices/history.slice";
 import home from "./slices/home.slice";
 import languages from "./slices/languages.slice";
+import library from "./slices/library.slice";
 import loader from "./slices/loader.slice";
 import logs from "./slices/logs.slice";
 import resume from "./slices/resume.slice";
@@ -37,6 +38,7 @@ const store = configureStore({
     history,
     home,
     languages,
+    library,
     loader,
     logs,
     resume,

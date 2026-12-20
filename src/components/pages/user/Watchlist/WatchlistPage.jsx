@@ -53,7 +53,7 @@ export const WatchlistPage = () => {
         <div className="stagger grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {watchlist.data.map((entry) => (
             <div key={entry.id} className="flex flex-col gap-2">
-              <AnimeCard anime={entry.anime} />
+              <AnimeCard anime={entry.anime} actions={false} />
               <button
                 type="button"
                 onClick={() => onRemove(entry.anime)}

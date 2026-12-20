@@ -40,6 +40,11 @@ const state = async (malId) => {
   return await api.get(url).catch((err) => appError(err));
 };
 
-const library = { state, track, untrack, favorite, unfavorite, rate, comment };
+const ids = async () => {
+  const url = `${API_ROUTES.USER}/library/ids`;
+  return await api.get(url).catch((err) => appError(err));
+};
+
+const library = { ids, state, track, untrack, favorite, unfavorite, rate, comment };
 
 export default library;

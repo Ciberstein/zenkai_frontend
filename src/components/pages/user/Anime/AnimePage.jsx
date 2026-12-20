@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Context } from '../../../../context'
 import { animeThunk, recommendationsThunk, relatedThunk } from '../../../../store/slices/anime.slice'
 import { commentsThunk } from '../../../../store/slices/comments.slice'
+import { flipFavorite, flipWatchlist } from '../../../../store/slices/library.slice'
 import library_service from '../../../../services/library.services'
 import Rail from '../../../shared/Rail'
 import AnimeHeader from './partials/AnimeHeader'
@@ -60,6 +61,7 @@ export const AnimePage = () => {
       ? await library_service.untrack(malId)
       : await library_service.track(malId, 'watching');
     setTracked((prev) => !prev);
+    dispatch(flipWatchlist(Number(malId)));
   };
 
   const onFavorite = async () => {
@@ -67,6 +69,7 @@ export const AnimePage = () => {
       ? await library_service.unfavorite(malId)
       : await library_service.favorite(malId);
     setFavorited((prev) => !prev);
+    dispatch(flipFavorite(Number(malId)));
   };
 
   if (!anime) return null;

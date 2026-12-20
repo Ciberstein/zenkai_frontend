@@ -1,4 +1,5 @@
 import { accountThunk } from '../store/slices/account.slice';
+import { libraryIdsThunk } from '../store/slices/library.slice';
 import auth_service from '../services/auth.services';
 import { useDispatch, useSelector } from 'react-redux';
 import React from "react";
@@ -16,7 +17,10 @@ const AuthProvider = ({ children }) => {
 
   const checkAuth = async () => {
     const res = await auth_service.validate();
-    if (res) dispatch(accountThunk());
+    if (res) {
+      dispatch(accountThunk());
+      dispatch(libraryIdsThunk());
+    }
     setAuth(res);
     setLoading(false);
   };
