@@ -14,6 +14,7 @@ const ITEMS = [
   { to: '/admin/accounts', label: 'Cuentas', adminOnly: true },
   { to: '/admin/jobs', label: 'Tareas', adminOnly: true },
   { to: '/admin/plans', label: 'Planes', adminOnly: true },
+  { to: '/admin/subscribers', label: 'Suscriptores', adminOnly: true },
   { to: '/admin/logs', label: 'Logs', adminOnly: true },
   { to: '/admin/settings', label: 'Settings', adminOnly: true },
 ];

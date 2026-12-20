@@ -90,7 +90,7 @@ export const SettingsPage = () => {
           </nav>
         </aside>
 
-        <div key={current.value} className="flex min-w-0 max-w-3xl animate-fade-up flex-col gap-6">
+        <div key={current.value} className={clsx('flex min-w-0 animate-fade-up flex-col gap-6', current.value === 'subscription' ? 'max-w-5xl' : 'max-w-3xl')}>
           <Form />
         </div>
       </div>

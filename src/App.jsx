@@ -83,6 +83,7 @@ function App() {
             <Route path="/admin/accounts" element={<Admin.Pages.Accounts />} />
             <Route path="/admin/jobs" element={<Admin.Pages.Jobs />} />
             <Route path="/admin/plans" element={<Admin.Pages.Plans />} />
+            <Route path="/admin/subscribers" element={<Admin.Pages.Subscribers />} />
             <Route path="/admin/logs" element={<Admin.Pages.Logs />} />
             <Route path="/admin/settings" element={<Admin.Pages.Settings />} />
           </Route>
