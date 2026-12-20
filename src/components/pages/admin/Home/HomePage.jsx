@@ -8,6 +8,7 @@ import { Context } from '../../../../context'
 import ActivityStats from './partials/ActivityStats'
 import PendingEpisodes from './partials/PendingEpisodes'
 import CatalogStats from './partials/CatalogStats'
+import SubscriptionStats from './partials/SubscriptionStats'
 
 // ─── Stat ─────────────────────────────────────────────────────────────────────
 
@@ -58,6 +59,8 @@ export const HomePage = () => {
       <PendingEpisodes />
 
       {admin && <ActivityStats />}
+
+      {admin && <SubscriptionStats />}
 
       {admin && <CatalogStats />}
     </div>

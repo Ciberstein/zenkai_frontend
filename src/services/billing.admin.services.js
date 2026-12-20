@@ -9,4 +9,6 @@ const coupons = async () => (await api.get(`${BASE}/coupons`)).data;
 const createCoupon = async (data) => (await api.post(`${BASE}/coupons`, data)).data;
 const deactivateCoupon = async (id) => (await api.delete(`${BASE}/coupons/${id}`)).data;
 
-export default { subscribers, coupons, createCoupon, deactivateCoupon };
+const stats = async () => (await api.get(`${BASE}/stats`)).data;
+
+export default { stats, subscribers, coupons, createCoupon, deactivateCoupon };
