@@ -11,6 +11,7 @@ import ProfileForm from './partials/ProfileForm'
 import SecuritySection from './partials/SecuritySection'
 import PlayerForm from './partials/PlayerForm'
 import NotificationsForm from './partials/NotificationsForm'
+import SubscriptionSection from './partials/SubscriptionSection'
 
 // ─── Secciones ────────────────────────────────────────────────────────────────
 
@@ -18,6 +19,7 @@ const SECTIONS = [
   { value: 'profile', icon: 'user', Form: ProfileForm },
   { value: 'player', icon: 'captions', Form: PlayerForm },
   { value: 'notifications', icon: 'bell', Form: NotificationsForm },
+  { value: 'subscription', icon: 'star', Form: SubscriptionSection },
   { value: 'security', icon: 'lock', Form: SecuritySection },
 ];
 
@@ -41,6 +43,7 @@ export const SettingsPage = () => {
     profile: t('Profile'),
     player: 'Reproductor',
     notifications: 'Avisos',
+    subscription: 'Suscripción',
     security: 'Seguridad',
   };
 

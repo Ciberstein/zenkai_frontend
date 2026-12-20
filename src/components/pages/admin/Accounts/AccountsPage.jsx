@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import { Input, Select, Tag } from '../../../material'
 import Icon from '../../../shared/Icon'
 import LibraryPanel from './partials/LibraryPanel'
+import SubscriptionPanel from './partials/SubscriptionPanel'
 import useDebounce from '../../../../../hooks/useDebounce'
 import Avatar from '../../../shared/Avatar'
 import NoData from '../../../shared/NoData'
@@ -128,6 +129,7 @@ export const AccountsPage = () => {
                 )}
               </div>
 
+              {open === row.id && <SubscriptionPanel accountId={row.id} />}
               {open === row.id && <LibraryPanel accountId={row.id} />}
               </li>
             )
