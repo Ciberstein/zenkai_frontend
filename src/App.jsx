@@ -82,6 +82,7 @@ function App() {
           <Route element={<Protected.AdminOnly />} >
             <Route path="/admin/accounts" element={<Admin.Pages.Accounts />} />
             <Route path="/admin/jobs" element={<Admin.Pages.Jobs />} />
+            <Route path="/admin/plans" element={<Admin.Pages.Plans />} />
             <Route path="/admin/logs" element={<Admin.Pages.Logs />} />
             <Route path="/admin/settings" element={<Admin.Pages.Settings />} />
           </Route>

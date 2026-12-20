@@ -27,6 +27,7 @@ import { CommentsPage as AdminComments } from "./admin/Comments/CommentsPage";
 import { AccountsPage as AdminAccounts } from "./admin/Accounts/AccountsPage";
 import { LogsPage as AdminLogs } from "./admin/Logs/LogsPage";
 import { JobsPage as AdminJobs } from "./admin/Jobs/JobsPage";
+import { PlansPage as AdminPlans } from "./admin/Plans/PlansPage";
 import { SettingsPage as AdminSettings } from "./admin/Settings/SettingsPage";
 
 
@@ -66,6 +67,7 @@ export const Admin = {
     Comments: AdminComments,
     Logs: AdminLogs,
     Jobs: AdminJobs,
+    Plans: AdminPlans,
     Settings: AdminSettings,
   }
 };
