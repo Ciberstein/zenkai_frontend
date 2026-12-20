@@ -5,14 +5,15 @@ import { setProfile } from '../../../../../store/slices/account.slice'
 import { API_ROUTES } from '../../../../../api/routes'
 import api from '../../../../../api/axios'
 import { Button, Select } from '../../../../material'
+import { Panel, Status } from './Panel'
 import { CAPTION_DEFAULTS, CAPTION_FONTS, captionCss, readCaptionStyle } from '../../../../../utils/player.util'
 
 // Un deslizador con su valor a la derecha.
 const Slider = ({ id, label, value, min, max, step = 5, onChange }) => (
   <div className="flex flex-col gap-2">
     <div className="flex items-baseline justify-between">
-      <label htmlFor={id} className="text-sm font-semibold">{label}</label>
-      <span className="tnum font-mono text-xs text-muted">{value}%</span>
+      <label htmlFor={id} className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{label}</label>
+      <span className="tnum font-mono text-xs">{value}%</span>
     </div>
 
     <input
@@ -72,10 +73,23 @@ const PlayerForm = () => {
     }
   };
 
-  return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em]">Subtítulos</h2>
+  const status_ = status === 'error'
+    ? <Status tone="error">No se pudo guardar, inténtalo de nuevo</Status>
+    : status === 'saved' && !dirty ? <Status tone="ok">Guardado en tu cuenta</Status>
+      : dirty ? <Status tone="dirty">Cambios sin guardar</Status> : null;
 
+  return (
+    <Panel
+      title="Subtítulos"
+      description="Cómo se ven los subtítulos en el reproductor. Se guardan en tu cuenta y te siguen en cualquier dispositivo."
+      footer={
+        <>
+          {status_}
+          <Button type="button" color="outline" onClick={reset}>Restablecer</Button>
+          <Button type="button" loading={status === 'saving'} disabled={!dirty} onClick={save}>Guardar cambios</Button>
+        </>
+      }
+    >
       {/* Vista previa sobre una escena clara (nubes) para que se note el fondo del subtitulo */}
       <div
         aria-hidden="true"
@@ -90,8 +104,10 @@ const PlayerForm = () => {
         </p>
       </div>
 
-      <Slider id="caption-size" label="Tamaño" value={style.size} min={50} max={200} onChange={update('size')} />
-      <Slider id="caption-opacity" label="Opacidad del fondo" value={style.opacity} min={0} max={100} onChange={update('opacity')} />
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <Slider id="caption-size" label="Tamaño" value={style.size} min={50} max={200} onChange={update('size')} />
+        <Slider id="caption-opacity" label="Opacidad del fondo" value={style.opacity} min={0} max={100} onChange={update('opacity')} />
+      </div>
 
       <Select
         full
@@ -102,7 +118,7 @@ const PlayerForm = () => {
       />
 
       <div className="flex flex-col gap-2">
-        <span id="caption-color" className="text-sm font-semibold">Color del texto</span>
+        <span id="caption-color" className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Color del texto</span>
 
         <div role="radiogroup" aria-labelledby="caption-color" className="flex flex-wrap items-center gap-2">
           {COLORS.map((item) => (
@@ -133,18 +149,7 @@ const PlayerForm = () => {
           </label>
         </div>
       </div>
-
-      <div className="flex items-center gap-4">
-        <Button type="button" loading={status === 'saving'} disabled={!dirty} onClick={save}>Guardar</Button>
-        <Button type="button" color="outline" onClick={reset}>Restablecer</Button>
-
-        <p role="status" className={clsx('text-xs', status === 'error' ? 'text-red-400' : 'text-muted')}>
-          {status === 'saved' && 'Guardado en tu cuenta'}
-          {status === 'error' && 'No se pudo guardar, inténtalo de nuevo'}
-          {!status && dirty && 'Cambios sin guardar'}
-        </p>
-      </div>
-    </div>
+    </Panel>
   )
 }
 

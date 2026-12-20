@@ -7,6 +7,9 @@ import api from '../../../../../api/axios'
 import { clearPrefs } from '../../../../../utils/player.util'
 import { Button, Input, Select, Textarea } from '../../../../material'
 import AvatarUploader from './AvatarUploader'
+import { Panel, Status } from './Panel'
+
+const BIO_MAX = 300;
 
 const ProfileForm = () => {
 
@@ -14,48 +17,78 @@ const ProfileForm = () => {
   const languages = useSelector(state => state.languages);
   const dispatch = useDispatch();
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting, isDirty } } = useForm({
     values: account?.profile ?? {},
   });
 
   const [language, setLanguage] = React.useState(account?.profile?.language ?? 'es');
   const [saved, setSaved] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
 
   const field = (rules = {}) => ({ function: register, errors: { function: errors, rules } });
 
-  const onSubmit = async ({ nickname, bio }) => {
-    const res = await api.patch(`${API_ROUTES.USER}/profile`, { nickname, bio, language });
+  const changed = isDirty || language !== (account?.profile?.language ?? 'es');
+  const bioLength = (watch('bio') ?? '').length;
 
-    // Si cambió el idioma, lo elegido a mano en el reproductor se olvida: el nuevo se nota ya.
-    if (language !== account?.profile?.language) clearPrefs(['audio', 'captions']);
-    dispatch(setProfile(res.data));
-    reset(res.data);
-    setSaved(true);
+  const onSubmit = async ({ nickname, bio }) => {
+    setFailed(false);
+
+    try {
+      const res = await api.patch(`${API_ROUTES.USER}/profile`, { nickname, bio, language });
+
+      // Si cambió el idioma, lo elegido a mano en el reproductor se olvida: el nuevo se nota ya.
+      if (language !== account?.profile?.language) clearPrefs(['audio', 'captions']);
+      dispatch(setProfile(res.data));
+      reset(res.data);
+      setSaved(true);
+    } catch {
+      setSaved(false);
+      setFailed(true);
+    }
+  };
+
+  const touch = (value) => {
+    setLanguage(value);
+    setSaved(false);
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex max-w-md flex-col gap-4">
-      {saved && (
-        <p role="status" className="border border-line bg-accent/20 px-3 py-2 text-sm font-bold">
-          Perfil actualizado
-        </p>
-      )}
+    <>
+      <Panel title="Foto de perfil" description="Es la imagen que ven los demás en tus comentarios y en tu perfil.">
+        <AvatarUploader />
+      </Panel>
 
-      <AvatarUploader />
+      <form onSubmit={handleSubmit(onSubmit)} onChange={() => setSaved(false)} className="contents">
+        <Panel
+          title="Información pública"
+          description="Lo que otros usuarios pueden ver de ti."
+          footer={
+            <>
+              {failed && <Status tone="error">No se pudo guardar, inténtalo de nuevo</Status>}
+              {!failed && saved && !changed && <Status tone="ok">Perfil actualizado</Status>}
+              {!failed && changed && <Status tone="dirty">Cambios sin guardar</Status>}
 
-      <Input full name="nickname" label="Nombre público" register={field()} />
-      <Textarea full name="bio" label="Bio" register={field()} />
+              <Button type="submit" loading={isSubmitting} disabled={!changed}>Guardar cambios</Button>
+            </>
+          }
+        >
+          <Input full name="nickname" label="Nombre público" maxLength={40} register={field()} />
 
-      <Select
-        full
-        label="Idioma"
-        value={language}
-        onChange={setLanguage}
-        data={languages.map((item) => ({ value: item.code, label: item.name }))}
-      />
+          <div className="flex flex-col gap-1.5">
+            <Textarea full name="bio" label="Bio" maxLength={BIO_MAX} register={field()} />
+            <span className="self-end font-mono text-[11px] text-muted tnum">{bioLength}/{BIO_MAX}</span>
+          </div>
 
-      <Button type="submit" loading={isSubmitting}>Guardar</Button>
-    </form>
+          <Select
+            full
+            label="Idioma"
+            value={language}
+            onChange={touch}
+            data={languages.map((item) => ({ value: item.code, label: item.name }))}
+          />
+        </Panel>
+      </form>
+    </>
   )
 }
 
