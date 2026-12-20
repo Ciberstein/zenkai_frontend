@@ -62,7 +62,7 @@ const RemoveTrackDialog = ({ open, kind = 'subtitle', name, code = null, busy = 
         </span>
 
         <div className="min-w-0">
-          <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em]">{copy.heading}</h2>
+          <h2 className="font-display text-sm font-bold uppercase tracking-widest">{copy.heading}</h2>
           <p className="mt-2 text-sm text-fg/90">
             ¿Quieres quitar <strong className="font-semibold text-fg">«{name}»</strong>
             {code && <span className="ml-2 bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-fg/70">{code}</span>}

@@ -109,7 +109,7 @@ const Rail = ({ title, items = [], to = null, ranked = false, render = null, eye
                     // El 10 lleva dos cifras en el mismo hueco: mas pequeno y apretado
                     // para que el poster no se coma el cero.
                     index + 1 >= 10
-                      ? '-left-4 text-[5.5rem] tracking-[-0.1em] md:text-[7.5rem]'
+                      ? '-left-4 text-[5.5rem] -tracking-widest md:text-[7.5rem]'
                       : '-left-1 text-[8rem] md:text-[10.5rem]',
                   )}
                 >

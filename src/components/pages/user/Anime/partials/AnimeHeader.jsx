@@ -59,8 +59,8 @@ const AnimeHeader = ({ anime, auth, tracked, favorited, firstEpisode, onTrack, o
         <div className="scrim-x absolute inset-0 opacity-60" />
 
         {/* Movil: la portada nitida a todo lo ancho, fundiendose con el fondo bajo el titulo. */}
-        <img src={image(anime)} alt="" className="absolute inset-x-0 top-0 h-[125vw] max-h-[42rem] w-full object-cover object-top md:hidden" />
-        <div className="absolute inset-x-0 top-0 h-[125vw] max-h-[42rem] bg-linear-to-t from-bg via-bg/60 via-30% to-bg/0 md:hidden" />
+        <img src={image(anime)} alt="" className="absolute inset-x-0 top-0 h-[125vw] max-h-168 w-full object-cover object-top md:hidden" />
+        <div className="absolute inset-x-0 top-0 h-[125vw] max-h-168 bg-linear-to-t from-bg via-bg/60 via-30% to-bg/0 md:hidden" />
       </div>
 
       <div className="gutter grid gap-8 pb-10 pt-[min(95vw,32rem)] md:grid-cols-[260px_1fr] md:pb-12 md:pt-[calc(var(--nav-h)+3.5rem)] md:gap-12 lg:grid-cols-[300px_1fr]">

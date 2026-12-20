@@ -55,7 +55,7 @@ const EditTrackDialog = ({ open, kind = 'subtitle', initial, placeholder = '', b
           </span>
 
           <div className="min-w-0">
-            <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em]">{copy.heading}</h2>
+            <h2 className="font-display text-sm font-bold uppercase tracking-widest">{copy.heading}</h2>
             <p className="mt-2 truncate text-sm text-muted">
               Ahora: <strong className="font-semibold text-fg">{initial.title}</strong>
             </p>

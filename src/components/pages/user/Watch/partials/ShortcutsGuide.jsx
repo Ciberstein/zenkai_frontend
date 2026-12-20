@@ -62,7 +62,7 @@ const ShortcutsGuide = ({ onClose, canPip = true }) => {
         className="cut relative max-h-full w-full max-w-3xl overflow-y-auto bg-black/92 p-5 text-white sm:p-7"
       >
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 className="font-display text-lg font-bold uppercase tracking-[0.1em]">Atajos de teclado</h2>
+          <h2 className="font-display text-lg font-bold uppercase tracking-widest">Atajos de teclado</h2>
 
           <button
             ref={close}
