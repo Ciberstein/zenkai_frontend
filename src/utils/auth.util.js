@@ -3,6 +3,8 @@ export const spanish = (message, fallback) => {
   const left = /Incorrect code, (\d+) attempt/.exec(message ?? '');
 
   if (left) return `Código incorrecto. Te quedan ${left[1]} intentos.`;
+  if (/verification expired/.test(message ?? '')) return 'La verificación caducó. Vuelve a iniciar sesión.';
+  if (/Incorrect password/.test(message ?? '')) return 'Contraseña incorrecta.';
   if (/Incorrect code/.test(message ?? '')) return 'Código incorrecto. Pide uno nuevo.';
   if (/expired/.test(message ?? '')) return 'El código ha caducado. Pide uno nuevo.';
   if (/Too many attempts/.test(message ?? '')) return 'Demasiados intentos. Pide un código nuevo.';

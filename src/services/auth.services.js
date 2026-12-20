@@ -32,6 +32,9 @@ const login = async (credentials) => {
   return await api.post(url, credentials);
 };
 
+// Segundo paso del login con doble factor: el reto que dio el login mas el codigo de la app (o uno de respaldo).
+const loginTwoFactor = async (data) => await api.post('/api/v1/auth/login/2fa', data);
+
 const register = async (credentials) => {
   const url = '/api/v1/auth/register';
   return await api.post(url, credentials);
@@ -54,6 +57,6 @@ const tvPoll = async (secret) => await api.post('/api/v1/auth/tv/poll', { secret
 
 const tvApprove = async (code) => await api.post('/api/v1/auth/tv/approve', { code });
 
-const auth = { tvCode, tvPoll, tvApprove, disconnect, refresh, validate, login, register, verify, resend, recover, reset };
+const auth = { tvCode, tvPoll, tvApprove, disconnect, refresh, validate, login, loginTwoFactor, register, verify, resend, recover, reset };
 
 export default auth;

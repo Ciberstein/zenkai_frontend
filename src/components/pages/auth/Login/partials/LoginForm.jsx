@@ -6,7 +6,7 @@ import auth_service from '../../../../../services/auth.services'
 import { takeReturn } from '../../../../../utils/returnTo'
 import DemoAccess from './DemoAccess'
 
-const LoginForm = ({ onPending, notice = null }) => {
+const LoginForm = ({ onPending, onTwoFactor, notice = null }) => {
 
   const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm();
   const [error, setError] = React.useState(null);
@@ -17,7 +17,14 @@ const LoginForm = ({ onPending, notice = null }) => {
     setError(null);
 
     try {
-      await auth_service.login(credentials);
+      const res = await auth_service.login(credentials);
+
+      // Cuenta con doble factor en un navegador desconocido: falta el codigo (aun no hay sesion).
+      if (res.status === 202 && res.data?.twoFactor) {
+        onTwoFactor(res.data.challenge);
+        return;
+      }
+
       // Recarga completa en vez de navigate: el contexto de sesion se resuelve
       // al montar, asi queda consistente en todo el arbol.
       window.location.assign(takeReturn() ?? '/');

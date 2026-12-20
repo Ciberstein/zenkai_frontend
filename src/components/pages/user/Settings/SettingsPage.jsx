@@ -8,7 +8,7 @@ import Avatar from '../../../shared/Avatar'
 import Icon from '../../../shared/Icon'
 import PageHeader from '../../../shared/PageHeader'
 import ProfileForm from './partials/ProfileForm'
-import PasswordForm from './partials/PasswordForm'
+import SecuritySection from './partials/SecuritySection'
 import PlayerForm from './partials/PlayerForm'
 import NotificationsForm from './partials/NotificationsForm'
 
@@ -18,7 +18,7 @@ const SECTIONS = [
   { value: 'profile', icon: 'user', Form: ProfileForm },
   { value: 'player', icon: 'captions', Form: PlayerForm },
   { value: 'notifications', icon: 'bell', Form: NotificationsForm },
-  { value: 'security', icon: 'lock', Form: PasswordForm },
+  { value: 'security', icon: 'lock', Form: SecuritySection },
 ];
 
 // ─── SettingsPage ─────────────────────────────────────────────────────────────
