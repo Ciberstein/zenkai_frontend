@@ -1,9 +1,12 @@
 import React from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
+import { accountThunk } from '../../../../../store/slices/account.slice'
 import clsx from 'clsx'
 import Icon from '../../../../shared/Icon'
 import billing from '../../../../../services/billing.services'
-import { Panel, Row } from './Panel'
+import { Button } from '../../../../material'
+import { Panel, Row, Status } from './Panel'
 
 // ─── Utilidades ───────────────────────────────────────────────────────────────
 
@@ -48,13 +51,17 @@ const Benefits = ({ entitlements }) => (
 
 // ─── Plan actual ──────────────────────────────────────────────────────────────
 
-const CurrentPlan = ({ subscription, entitlements }) => {
+const CurrentPlan = ({ subscription, entitlements, onPortal, busy }) => {
   const tier = entitlements?.tier ?? 'free';
   const name = subscription?.active ? (subscription.planName ?? TIERS[tier]) : TIERS[tier];
   const end = date(subscription?.currentPeriodEnd);
 
   return (
-    <Panel title="Tu plan" description="Lo que tiene activo tu cuenta ahora mismo.">
+    <Panel
+      title="Tu plan"
+      description="Lo que tiene activo tu cuenta ahora mismo."
+      footer={subscription?.source === 'stripe' && <Button size="sm" color="soft" onClick={onPortal} disabled={busy}>Gestionar suscripción</Button>}
+    >
       <Row label={name} description={subscription?.source === 'manual' ? 'Plan concedido por el equipo de ZENKAI.' : null}>
         <span className="cut-xs inline-flex items-center gap-2 bg-surface-2 px-3 py-1.5 font-display text-xs font-semibold uppercase tracking-widest">
           <Icon name="star" className="size-3.5 text-accent" />
@@ -82,8 +89,22 @@ const CurrentPlan = ({ subscription, entitlements }) => {
 
 // ─── Planes disponibles ───────────────────────────────────────────────────────
 
-const Plans = ({ catalog, currentTier }) => (
+const Plans = ({ catalog, currentTier, interval, setInterval, onChoose, busy }) => (
   <Panel title="Planes" description="Mejora tu cuenta cuando quieras; puedes cancelar sin permanencia.">
+    <div className="flex gap-1 self-start">
+      {[['month', 'Mensual'], ['year', 'Anual']].map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          onClick={() => setInterval(value)}
+          aria-pressed={interval === value}
+          className={clsx('cut-xs cursor-pointer px-3.5 py-2 font-display text-xs font-semibold uppercase tracking-widest transition-colors', interval === value ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-muted hover:text-fg')}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+
     <div className="grid gap-4 sm:grid-cols-2">
       {catalog.data.map((plan) => {
         const mine = plan.entitlements.tier === currentTier;
@@ -102,9 +123,14 @@ const Plans = ({ catalog, currentTier }) => (
 
             <Benefits entitlements={plan.entitlements} />
 
-            <button type="button" disabled className="cut-xs mt-auto cursor-not-allowed bg-surface px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-widest text-muted">
-              {mine ? 'Plan actual' : 'Próximamente'}
-            </button>
+            <Button
+              color={mine ? 'soft' : 'accent'}
+              className="mt-auto"
+              disabled={mine || busy || (interval === 'year' ? plan.yearlyAmount : plan.monthlyAmount) === null}
+              onClick={() => onChoose(plan.code)}
+            >
+              {mine ? 'Plan actual' : 'Elegir plan'}
+            </Button>
           </article>
         )
       })}
@@ -115,17 +141,59 @@ const Plans = ({ catalog, currentTier }) => (
 // ─── SubscriptionSection ──────────────────────────────────────────────────────
 
 export const SubscriptionSection = () => {
+  const dispatch = useDispatch();
+  const [params] = useSearchParams();
   const account = useSelector((state) => state.account);
   const [catalog, setCatalog] = React.useState(null);
+  const [interval, setInterval] = React.useState('month');
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState(null);
+
+  const paid = params.get('pago');
 
   React.useEffect(() => {
     billing.plans().then(setCatalog).catch(() => setCatalog({ data: [] }));
   }, []);
 
+  // Al volver de Checkout el plan lo activa el webhook de Stripe, que puede tardar unos segundos:
+  // se vuelve a pedir la cuenta un par de veces hasta que aparezca.
+  React.useEffect(() => {
+    if (paid !== 'ok') return;
+
+    const timers = [2000, 6000, 15000].map((delay) => setTimeout(() => dispatch(accountThunk()), delay));
+    return () => timers.forEach(clearTimeout);
+  }, [paid, dispatch]);
+
+  const go = async (request) => {
+    setBusy(true);
+    setError(null);
+
+    try {
+      window.location.assign((await request()).url);
+    } catch (err) {
+      setError(err.response?.data?.message ?? 'No se pudo abrir el pago, inténtalo de nuevo');
+      setBusy(false);
+    }
+  };
+
   return (
     <>
-      <CurrentPlan subscription={account?.subscription} entitlements={account?.entitlements} />
-      {catalog?.data.length > 0 && <Plans catalog={catalog} currentTier={account?.entitlements?.tier ?? 'free'} />}
+      {paid === 'ok' && <Status tone="ok">Pago recibido. En unos segundos verás tu plan activo.</Status>}
+      {paid === 'cancelado' && <Status>Has cancelado el pago, no se ha cobrado nada.</Status>}
+      {error && <Status tone="error">{error}</Status>}
+
+      <CurrentPlan subscription={account?.subscription} entitlements={account?.entitlements} onPortal={() => go(billing.portal)} busy={busy} />
+
+      {catalog?.data.length > 0 && (
+        <Plans
+          catalog={catalog}
+          currentTier={account?.entitlements?.tier ?? 'free'}
+          interval={interval}
+          setInterval={setInterval}
+          onChoose={(code) => go(() => billing.checkout(code, interval))}
+          busy={busy}
+        />
+      )}
     </>
   )
 }
