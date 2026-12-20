@@ -25,7 +25,7 @@ const LINKS = [
 ];
 
 // Barra inferior del movil: los cinco destinos de uso diario, al alcance del
-// pulgar. Perfil se resuelve en el componente segun haya sesion o no.
+// pulgar. El ultimo (mi lista, o entrar sin sesion) se resuelve en el componente.
 const TABS = [
   { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/catalog', label: 'Catalog', icon: 'grid' },
@@ -152,7 +152,6 @@ const User = ({ auth }) => {
                   </div>
 
                   <div className="border-t border-line pt-1.5">
-                    <MenuItem><Link to="/profile" className={ITEM}><Icon name="user" className="size-4.5 text-muted" />{t('Profile')}</Link></MenuItem>
                     <MenuItem><Link to="/watchlist" className={ITEM}><Icon name="list" className="size-4.5 text-muted" />{t('Watchlist')}</Link></MenuItem>
                     <MenuItem><Link to="/favorites" className={ITEM}><Icon name="heart" className="size-4.5 text-muted" />{t('Favorites')}</Link></MenuItem>
                     <MenuItem><Link to="/history" className={ITEM}><Icon name="history" className="size-4.5 text-muted" />{t('History')}</Link></MenuItem>
@@ -213,14 +212,14 @@ const User = ({ auth }) => {
 
           <li className="flex-1">
             <NavLink
-              to={auth ? '/profile' : '/login'}
+              to={auth ? '/watchlist' : '/login'}
               className={({ isActive }) => clsx(
                 'flex flex-col items-center gap-1 py-2.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
                 isActive ? 'text-accent-text' : 'text-muted',
               )}
             >
-              <Icon name="user" className="size-5.5" />
-              {auth ? t('Profile') : 'Entrar'}
+              <Icon name={auth ? 'list' : 'user'} className="size-5.5" />
+              {auth ? t('Watchlist') : 'Entrar'}
             </NavLink>
           </li>
         </ul>

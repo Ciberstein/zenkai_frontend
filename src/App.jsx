@@ -55,7 +55,7 @@ function App() {
           <Route path="/seasons/:year?/:season?" element={<User.Pages.Seasons />} />
           <Route path="/schedule" element={<User.Pages.Schedule />} />
           <Route path="/anime/:malId" element={<User.Pages.Anime />} />
-          <Route path="/profile/:id?" element={<User.Pages.Profile />} />
+          <Route path="/profile/:id?" element={<Navigate to="/watchlist" replace />} />
         </Route>
 
         {/* Reproductor: marco propio a pantalla completa */}

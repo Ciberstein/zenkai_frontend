@@ -1,9 +1,12 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import library_service from '../../../../services/library.services'
 import { watchlistThunk, removeFromWatchlist } from '../../../../store/slices/watchlist.slice'
-import { Tabs, PosterGridSkeleton } from '../../../material'
+import { Tabs, Tag, PosterGridSkeleton } from '../../../material'
+import Avatar from '../../../shared/Avatar'
+import formatDate from '../../../../utils/formatDate'
 import AnimeCard from '../../../shared/AnimeCard'
 import NoData from '../../../shared/NoData'
 import PageHeader from '../../../shared/PageHeader'
@@ -19,6 +22,7 @@ export const WatchlistPage = () => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
+  const account = useSelector(state => state.account);
   const watchlist = useSelector(state => state.watchlist);
   const loader = useSelector(state => state.loader);
 
@@ -45,6 +49,33 @@ export const WatchlistPage = () => {
 
   return (
     <div ref={top} className="flex scroll-mt-[calc(var(--nav-h)+1rem)] flex-col gap-8">
+      {/* Tu perfil y tu lista en una sola pantalla: quien eres arriba, lo que ves debajo. */}
+      <header className="flex flex-row items-center gap-4 border border-line bg-surface/60 p-4 sm:gap-6 sm:p-6">
+        <Avatar
+          src={account?.profile?.avatar}
+          name={account?.username}
+          size="size-16 sm:size-20"
+          className="shrink-0 text-2xl sm:text-3xl"
+        />
+
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="font-display-tight text-3xl font-bold md:text-4xl">
+            {account?.profile?.nickname || account?.username}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {account?.username && <Tag>@{account.username}</Tag>}
+            {account?.createdAt && <Tag color="outline">Desde {formatDate(account.createdAt)}</Tag>}
+          </div>
+
+          {account?.profile?.bio && <p className="max-w-prose text-sm text-muted">{account.profile.bio}</p>}
+        </div>
+
+        <Link to="/settings" className="ml-auto hidden shrink-0 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:text-fg sm:block">
+          Editar perfil
+        </Link>
+      </header>
+
       <PageHeader eyebrow="Tu biblioteca" title={t('Watchlist')}>
         <Tabs items={items} value={status} onChange={changeStatus} />
       </PageHeader>

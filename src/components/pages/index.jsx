@@ -15,7 +15,6 @@ import { WatchPage as UserWatch } from "./user/Watch/WatchPage";
 import { WatchlistPage as UserWatchlist } from "./user/Watchlist/WatchlistPage";
 import { FavoritesPage as UserFavorites } from "./user/Favorites/FavoritesPage";
 import { HistoryPage as UserHistory } from "./user/History/HistoryPage";
-import { ProfilePage as UserProfile } from "./user/Profile/ProfilePage";
 import { SettingsPage as UserSettings } from "./user/Settings/SettingsPage";
 import { LinkPage as UserLink } from "./user/Link/LinkPage";
 
@@ -53,7 +52,6 @@ export const User = {
     Watchlist: UserWatchlist,
     Favorites: UserFavorites,
     History: UserHistory,
-    Profile: UserProfile,
     Settings: UserSettings,
     Link: UserLink,
   }
