@@ -4,7 +4,7 @@ import stats from '../../../../../services/stats.services'
 import { Donut } from './Charts'
 
 const Row = ({ item, children }) => (
-  <li className="flex items-center gap-3 border border-line bg-bg/40 px-3 py-2 text-sm">
+  <li className="flex min-w-0 items-center gap-3 border border-line bg-bg/40 px-3 py-2 text-sm">
     <a href={`/anime/${item.malId}`} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate font-semibold hover:text-accent-text hover:underline">
       {item.title}
     </a>
@@ -41,7 +41,7 @@ const CatalogStats = () => {
       {!data && !error && <p className="text-sm text-muted">Cargando…</p>}
 
       {data && (
-        <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
+        <div className="grid gap-4 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="flex flex-wrap items-center gap-6 border border-line bg-surface p-5">
             <Donut parts={parts} total={data.total} caption="títulos" />
 
@@ -61,7 +61,7 @@ const CatalogStats = () => {
             </ul>
           </div>
 
-          <div className="flex flex-col gap-3 border border-line bg-surface p-4 sm:p-5">
+          <div className="flex min-w-0 flex-col gap-3 border border-line bg-surface p-4 sm:p-5">
             <Tabs
               className="self-start"
               value={tab}
