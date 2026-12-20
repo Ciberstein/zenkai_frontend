@@ -5,7 +5,7 @@ import { accountThunk } from '../../../../../store/slices/account.slice'
 import clsx from 'clsx'
 import Icon from '../../../../shared/Icon'
 import billing from '../../../../../services/billing.services'
-import { Button } from '../../../../material'
+import { Button, Dialog } from '../../../../material'
 import { Panel, Row, Status } from './Panel'
 
 // ─── Utilidades ───────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ const Benefits = ({ entitlements }) => (
 
 // ─── Plan actual ──────────────────────────────────────────────────────────────
 
-const CurrentPlan = ({ subscription, entitlements, onPortal, busy }) => {
+const CurrentPlan = ({ subscription, entitlements, onPortal, onCancel, onResume, busy }) => {
   const tier = entitlements?.tier ?? 'free';
   const name = subscription?.active ? (subscription.planName ?? TIERS[tier]) : TIERS[tier];
   const end = date(subscription?.currentPeriodEnd);
@@ -60,7 +60,14 @@ const CurrentPlan = ({ subscription, entitlements, onPortal, busy }) => {
     <Panel
       title="Tu plan"
       description="Lo que tiene activo tu cuenta ahora mismo."
-      footer={subscription?.source === 'stripe' && <Button size="sm" color="soft" onClick={onPortal} disabled={busy}>Gestionar suscripción</Button>}
+      footer={subscription?.source === 'stripe' && (
+        <>
+          {subscription.cancelAtPeriodEnd
+            ? <Button size="sm" color="accent" onClick={onResume} disabled={busy}>Reanudar suscripción</Button>
+            : <Button size="sm" color="danger" onClick={onCancel} disabled={busy}>Cancelar suscripción</Button>}
+          <Button size="sm" color="soft" onClick={onPortal} disabled={busy}>Cambiar plan o tarjeta</Button>
+        </>
+      )}
     >
       <Row label={name} description={subscription?.source === 'manual' ? 'Plan concedido por el equipo de ZENKAI.' : null}>
         <span className="cut-xs inline-flex items-center gap-2 bg-surface-2 px-3 py-1.5 font-display text-xs font-semibold uppercase tracking-widest">
@@ -138,6 +145,44 @@ const Plans = ({ catalog, currentTier, interval, setInterval, onChoose, busy }) 
   </Panel>
 )
 
+// ─── Facturacion ──────────────────────────────────────────────────────────────
+
+const INVOICE = { paid: 'Pagada', open: 'Pendiente', uncollectible: 'Impagada', void: 'Anulada' };
+
+const BRAND = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', diners: 'Diners', jcb: 'JCB', unionpay: 'UnionPay' };
+
+// Tarjeta con la que se cobra y facturas anteriores, para quien paga por Stripe.
+const Billing = ({ data }) => (
+  <Panel title="Facturación" description="Con qué se cobra tu suscripción y tus facturas.">
+    <Row label="Método de pago">
+      <p className="text-sm font-semibold">
+        {data.paymentMethod
+          ? `${BRAND[data.paymentMethod.brand] ?? data.paymentMethod.brand} ···· ${data.paymentMethod.last4} · ${String(data.paymentMethod.expMonth).padStart(2, '0')}/${String(data.paymentMethod.expYear).slice(-2)}`
+          : 'Sin tarjeta guardada'}
+      </p>
+    </Row>
+
+    {data.invoices.length === 0
+      ? <Row label="Facturas"><p className="text-sm text-muted">Aún no hay facturas.</p></Row>
+      : (
+        <ul className="flex flex-col divide-y divide-line">
+          {data.invoices.map((invoice) => (
+            <li key={invoice.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
+              <span className="min-w-28 text-sm font-semibold">{date(invoice.date)}</span>
+              <span className="text-sm tabular-nums">{money(invoice.amount, invoice.currency)}</span>
+              <span className="text-xs text-muted">{INVOICE[invoice.status] ?? invoice.status}</span>
+
+              <span className="ml-auto flex gap-3 text-xs">
+                {invoice.url && <a href={invoice.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-text hover:underline">Ver</a>}
+                {invoice.pdf && <a href={invoice.pdf} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-text hover:underline">PDF</a>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+  </Panel>
+)
+
 // ─── SubscriptionSection ──────────────────────────────────────────────────────
 
 export const SubscriptionSection = () => {
@@ -148,6 +193,8 @@ export const SubscriptionSection = () => {
   const [interval, setInterval] = React.useState('month');
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(null);
+  const [overview, setOverview] = React.useState(null);
+  const [confirm, setConfirm] = React.useState(false);
 
   const paid = params.get('pago');
 
@@ -163,6 +210,29 @@ export const SubscriptionSection = () => {
     const timers = [2000, 6000, 15000].map((delay) => setTimeout(() => dispatch(accountThunk()), delay));
     return () => timers.forEach(clearTimeout);
   }, [paid, dispatch]);
+
+  const stripePlan = account?.subscription?.source === 'stripe';
+
+  React.useEffect(() => {
+    if (!stripePlan) return;
+    billing.overview().then(setOverview).catch(() => setOverview(null));
+  }, [stripePlan]);
+
+  // Cancelar / reanudar: se queda en la pagina y se refresca la cuenta.
+  const change = async (request) => {
+    setBusy(true);
+    setError(null);
+
+    try {
+      await request();
+      await dispatch(accountThunk());
+      setConfirm(false);
+    } catch (err) {
+      setError(err.response?.data?.message ?? 'No se pudo cambiar la suscripción, inténtalo de nuevo');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const go = async (request) => {
     setBusy(true);
@@ -182,7 +252,9 @@ export const SubscriptionSection = () => {
       {paid === 'cancelado' && <Status>Has cancelado el pago, no se ha cobrado nada.</Status>}
       {error && <Status tone="error">{error}</Status>}
 
-      <CurrentPlan subscription={account?.subscription} entitlements={account?.entitlements} onPortal={() => go(billing.portal)} busy={busy} />
+      <CurrentPlan subscription={account?.subscription} entitlements={account?.entitlements} onPortal={() => go(billing.portal)} onCancel={() => setConfirm(true)} onResume={() => change(billing.resume)} busy={busy} />
+
+      {stripePlan && overview && <Billing data={overview} />}
 
       {catalog?.data.length > 0 && (
         <Plans
@@ -194,6 +266,22 @@ export const SubscriptionSection = () => {
           busy={busy}
         />
       )}
+
+      <Dialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title="¿Cancelar la suscripción?"
+        actions={(
+          <>
+            <Button color="soft" onClick={() => setConfirm(false)} disabled={busy}>Mantenerla</Button>
+            <Button color="danger" onClick={() => change(billing.cancel)} disabled={busy}>Cancelar suscripción</Button>
+          </>
+        )}
+      >
+        <p className="text-sm text-muted">
+          No se te volverá a cobrar. Conservas las ventajas hasta {date(account?.subscription?.currentPeriodEnd) ?? 'el final del periodo pagado'} y puedes reanudarla antes de esa fecha.
+        </p>
+      </Dialog>
     </>
   )
 }

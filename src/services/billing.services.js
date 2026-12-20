@@ -9,4 +9,9 @@ const plans = async () => (await api.get(`${API_ROUTES.PUBLIC}/plans`)).data;
 const checkout = async (plan, interval) => (await api.post(`${API_ROUTES.USER}/billing/checkout`, { plan, interval })).data;
 const portal = async () => (await api.post(`${API_ROUTES.USER}/billing/portal`)).data;
 
-export default { plans, checkout, portal };
+// Tarjeta y facturas, y cancelar / reanudar la renovacion (el acceso dura hasta el fin del periodo).
+const overview = async () => (await api.get(`${API_ROUTES.USER}/billing/overview`)).data;
+const cancel = async () => (await api.post(`${API_ROUTES.USER}/billing/cancel`)).data;
+const resume = async () => (await api.post(`${API_ROUTES.USER}/billing/resume`)).data;
+
+export default { plans, checkout, portal, overview, cancel, resume };
