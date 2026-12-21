@@ -1,11 +1,12 @@
 import appError from "../utils/appError";
 import api from "../api/axios";
+import profiles from "./profiles.services";
 
 const disconnect = async () => {
   const url = '/api/v1/auth/logout';
   await api
     .post(url)
-    .then(() => location.reload())
+    .then(() => { profiles.forget(); location.reload(); })
     .catch((err) => appError(err))
 };
 

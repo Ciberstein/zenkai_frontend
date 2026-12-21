@@ -99,8 +99,9 @@ const CropDialog = ({ src, saving, onCancel, onConfirm }) => {
 // ─── AvatarUploader ───────────────────────────────────────────────────────────
 
 // Foto de perfil: se elige una imagen, se recorta en cuadrado con zoom y se sube al instante
-// (el servidor la guarda en Cloudinary y borra la anterior).
-const AvatarUploader = () => {
+// (el servidor la guarda en Cloudinary y borra la anterior). Sin props es la del perfil en uso;
+// con `profile` y `endpoint` es la de otro perfil de la cuenta (pantalla de administrar perfiles).
+const AvatarUploader = ({ profile = null, endpoint = `${API_ROUTES.USER}/profile/avatar`, onChange = null }) => {
 
   const account = useSelector((state) => state.account);
   const dispatch = useDispatch();
@@ -110,7 +111,9 @@ const AvatarUploader = () => {
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState(null);
 
-  const avatar = account?.profile?.avatar ?? null;
+  const target = profile ?? account?.profile;
+  const avatar = target?.avatar ?? null;
+  const saved = (data) => (onChange ? onChange(data) : dispatch(setProfile(data)));
 
   const close = () => {
     if (source) URL.revokeObjectURL(source);
@@ -140,9 +143,9 @@ const AvatarUploader = () => {
 
       body.append('avatar', new File([blob], 'avatar.jpg', { type: 'image/jpeg' }));
 
-      const res = await api.post(`${API_ROUTES.USER}/profile/avatar`, body, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const res = await api.post(endpoint, body, { headers: { 'Content-Type': 'multipart/form-data' } });
 
-      dispatch(setProfile(res.data));
+      saved(res.data);
       close();
     } catch (err) {
       setError(spanish(err.response?.data?.message ?? err.message));
@@ -157,8 +160,8 @@ const AvatarUploader = () => {
     setError(null);
 
     try {
-      const res = await api.delete(`${API_ROUTES.USER}/profile/avatar`);
-      dispatch(setProfile(res.data));
+      const res = await api.delete(endpoint);
+      saved(res.data);
     } catch (err) {
       setError(spanish(err.response?.data?.message ?? err.message));
     } finally {
@@ -175,7 +178,7 @@ const AvatarUploader = () => {
         aria-label="Cambiar foto de perfil"
         className="group relative cursor-pointer outline-none disabled:cursor-wait"
       >
-        <Avatar src={avatar} name={account?.username} size="size-24" className="text-4xl" />
+        <Avatar src={avatar} name={target?.nickname ?? account?.username} size="size-24" className="text-4xl" />
 
         <span className="cut-sm absolute inset-0 grid place-items-center bg-black/60 text-xs font-bold uppercase tracking-[0.12em] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
           Cambiar

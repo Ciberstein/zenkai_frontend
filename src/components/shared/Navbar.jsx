@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import useAdultSite from '../../../hooks/useAdultSite'
 import useAdultAccess from '../../../hooks/useAdultAccess'
+import useProfileSwitch from '../../../hooks/useProfileSwitch'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -62,6 +63,10 @@ const User = ({ auth }) => {
   const name = config?.['project_name'] ?? 'Zenkai';
   const adult = useAdultSite();
   const access = useAdultAccess();
+  const { choose, dialog } = useProfileSwitch();
+
+  // Los demas perfiles de la cuenta, para cambiar sin salir de la pagina.
+  const others = (account?.profiles ?? []).filter((profile) => !profile.active);
 
   return (
     <>
@@ -130,7 +135,7 @@ const User = ({ auth }) => {
                   aria-label="Cuenta"
                   className="ml-1 cursor-pointer transition-opacity hover:opacity-80 data-open:opacity-80"
                 >
-                  <Avatar src={account?.profile?.avatar} name={account?.username} size="size-9" />
+                  <Avatar src={account?.profile?.avatar} name={account?.profile?.nickname ?? account?.username} size="size-9" />
                 </MenuButton>
 
                 <MenuItems
@@ -144,12 +149,32 @@ const User = ({ auth }) => {
                   )}
                 >
                   <div className="flex items-center gap-3 px-3 pb-3 pt-2">
-                    <Avatar src={account?.profile?.avatar} name={account?.username} size="size-10" />
+                    <Avatar src={account?.profile?.avatar} name={account?.profile?.nickname ?? account?.username} size="size-10" />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{account?.username}</p>
+                      <p className="truncate text-sm font-semibold">{account?.profile?.nickname || account?.username}</p>
                       <p className="truncate text-xs text-muted">{account?.email}</p>
                     </div>
                   </div>
+
+                  {others.length > 0 && (
+                    <div className="border-t border-line pt-1.5">
+                      {others.map((profile) => (
+                        <MenuItem key={profile.id}>
+                          <button type="button" onClick={() => choose(profile)} className={clsx(ITEM, 'cursor-pointer')}>
+                            <Avatar src={profile.avatar} name={profile.nickname} size="size-6" className="text-[11px]" />
+                            <span className="min-w-0 flex-1 truncate">{profile.nickname}</span>
+                            {profile.hasPin && <Icon name="lock" className="size-3.5 text-muted" />}
+                          </button>
+                        </MenuItem>
+                      ))}
+                    </div>
+                  )}
+
+                  {!account?.profile?.isKids && (
+                    <div className={clsx(others.length === 0 && 'border-t border-line pt-1.5')}>
+                      <MenuItem><Link to="/profiles" className={ITEM}><Icon name="users" className="size-4.5 text-muted" />Administrar perfiles</Link></MenuItem>
+                    </div>
+                  )}
 
                   <div className="border-t border-line pt-1.5">
                     <MenuItem><Link to="/watchlist" className={ITEM}><Icon name="list" className="size-4.5 text-muted" />{t('Watchlist')}</Link></MenuItem>
@@ -187,6 +212,8 @@ const User = ({ auth }) => {
           </div>
         </nav>
       </header>
+
+      {dialog}
 
       {/* Barra inferior (solo movil). */}
       <nav
