@@ -3,6 +3,7 @@ import { Context } from '../context';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { rememberReturn } from '../utils/returnTo';
 import Layouts from '../components/layouts';
+import ProfilesPage from '../components/pages/user/Profiles/ProfilesPage';
 
 // Las rutas de usuario no exigen sesion: un invitado navega el catalogo
 // completo con el layout publico y solo se le pide login al reproducir.
@@ -38,6 +39,17 @@ const Private = () => {
       <Outlet />
     </Layouts.User>
   )
+}
+
+// Elegir y administrar perfiles: pantalla completa, sin la barra del sitio.
+const Profiles = () => {
+
+  const { auth, loading } = React.useContext(Context.Auth);
+
+  if (loading) return null;
+  if (!auth) return <Navigate to="/login" replace />;
+
+  return <ProfilesPage />
 }
 
 const Admin = () => {
@@ -79,6 +91,6 @@ const Watch = () => {
   )
 }
 
-const Protected = { User, Private, Admin, AdminOnly, Watch };
+const Protected = { User, Private, Profiles, Admin, AdminOnly, Watch };
 
 export default Protected;

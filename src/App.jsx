@@ -7,6 +7,7 @@ import { configThunk } from './store/slices/config.slice'
 import { genresThunk } from './store/slices/genres.slice'
 import Protected from './routes';
 import ScrollToTop from './components/shared/ScrollToTop'
+import ProfileGate from './components/shared/ProfileGate'
 import React from 'react'
 import './App.css'
 import i18n from '../i18n'
@@ -38,6 +39,7 @@ function App() {
     <Router>
       <ScrollToTop />
 
+      <ProfileGate>
       <Routes>
 
         {/* Auth routes */}
@@ -57,6 +59,9 @@ function App() {
           <Route path="/anime/:malId" element={<User.Pages.Anime />} />
           <Route path="/profile/:id?" element={<Navigate to="/watchlist" replace />} />
         </Route>
+
+        {/* Perfiles: elegir y administrar, a pantalla completa */}
+        <Route path="/profiles" element={<Protected.Profiles />} />
 
         {/* Reproductor: marco propio a pantalla completa */}
         <Route path="/" element={<Protected.Watch />} >
@@ -90,6 +95,7 @@ function App() {
         </Route>
 
       </Routes>
+      </ProfileGate>
     </Router>
   );
 }

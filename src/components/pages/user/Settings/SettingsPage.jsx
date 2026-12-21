@@ -47,10 +47,15 @@ export const SettingsPage = () => {
     security: 'Seguridad',
   };
 
-  const current = SECTIONS.find((section) => section.value === params.get('seccion')) ?? SECTIONS[0];
+  // Un perfil infantil no administra la cuenta: ni suscripcion ni seguridad.
+  const sections = account?.profile?.isKids
+    ? SECTIONS.filter((section) => !['subscription', 'security'].includes(section.value))
+    : SECTIONS;
+
+  const current = sections.find((section) => section.value === params.get('seccion')) ?? sections[0];
   const { Form } = current;
 
-  const choose = (value) => setParams(value === SECTIONS[0].value ? {} : { seccion: value }, { replace: true });
+  const choose = (value) => setParams(value === sections[0].value ? {} : { seccion: value }, { replace: true });
 
   return (
     <div className="flex flex-col gap-8 md:gap-10">
@@ -59,7 +64,7 @@ export const SettingsPage = () => {
       <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
           <div className="hidden items-center gap-3 border-b border-line pb-4 lg:flex">
-            <Avatar src={account?.profile?.avatar} name={account?.username} size="size-11" />
+            <Avatar src={account?.profile?.avatar} name={account?.profile?.nickname ?? account?.username} size="size-11" />
 
             <div className="flex min-w-0 flex-col">
               <p className="truncate text-sm font-semibold">{account?.profile?.nickname || account?.username}</p>
@@ -68,7 +73,7 @@ export const SettingsPage = () => {
           </div>
 
           <nav aria-label="Secciones de ajustes" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-            {SECTIONS.map((section) => {
+            {sections.map((section) => {
               const active = section.value === current.value;
 
               return (
