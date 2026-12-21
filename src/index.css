@@ -220,6 +220,41 @@
   }
 }
 
+/* Como `cut-ring` pero a rayas: un `border-dashed` es rectangular y la esquina cortada se lo come.
+   Los lados rectos van a rayas y las dos diagonales, continuas (son cortas).
+     --ring-color  color de la linea
+     --t           grosor (por defecto 1px)
+     --dash        largo de cada raya y de cada hueco (por defecto 6px) */
+@utility cut-dashed {
+  &::after {
+    --_t: var(--t, 1px);
+    --_c: var(--c, 12px);
+    --_k: calc(var(--_c) + var(--_t) * 0.4142);
+    --_d: var(--dash, 6px);
+    --_line: var(--ring-color, currentColor);
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--_line), var(--_line)) top left / var(--_c) var(--_c) no-repeat,
+      linear-gradient(var(--_line), var(--_line)) bottom right / var(--_c) var(--_c) no-repeat,
+      repeating-linear-gradient(90deg, var(--_line) 0 var(--_d), transparent var(--_d) calc(var(--_d) * 2)) top / 100% var(--_t) no-repeat,
+      repeating-linear-gradient(90deg, var(--_line) 0 var(--_d), transparent var(--_d) calc(var(--_d) * 2)) bottom / 100% var(--_t) no-repeat,
+      repeating-linear-gradient(0deg, var(--_line) 0 var(--_d), transparent var(--_d) calc(var(--_d) * 2)) left / var(--_t) 100% no-repeat,
+      repeating-linear-gradient(0deg, var(--_line) 0 var(--_d), transparent var(--_d) calc(var(--_d) * 2)) right / var(--_t) 100% no-repeat;
+    clip-path: polygon(
+      evenodd,
+      var(--_c) 0, 100% 0, 100% calc(100% - var(--_c)), calc(100% - var(--_c)) 100%, 0 100%, 0 var(--_c),
+      var(--_c) 0,
+      var(--_k) var(--_t), calc(100% - var(--_t)) var(--_t),
+      calc(100% - var(--_t)) calc(100% - var(--_k)), calc(100% - var(--_k)) calc(100% - var(--_t)),
+      var(--_t) calc(100% - var(--_t)), var(--_t) var(--_k),
+      var(--_k) var(--_t)
+    );
+  }
+}
+
 /* Un elemento recortado no puede dibujar su propio foco por fuera. */
 @utility cut-focus {
   &:focus-visible {
