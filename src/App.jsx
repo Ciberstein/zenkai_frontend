@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { configThunk } from './store/slices/config.slice'
 import { genresThunk } from './store/slices/genres.slice'
 import Protected from './routes';
+import ScrollToTop from './components/shared/ScrollToTop'
 import React from 'react'
 import './App.css'
 import i18n from '../i18n'
@@ -35,6 +36,8 @@ function App() {
 
   return (
     <Router>
+      <ScrollToTop />
+
       <Routes>
 
         {/* Auth routes */}
@@ -47,11 +50,12 @@ function App() {
         <Route path="/" element={<Protected.User />} >
           <Route index element={<User.Pages.Home />} />
           <Route path="/catalog" element={<User.Pages.Catalog />} />
+          <Route path="/adult" element={<User.Pages.Adult />} />
           <Route path="/search" element={<User.Pages.Search />} />
           <Route path="/seasons/:year?/:season?" element={<User.Pages.Seasons />} />
           <Route path="/schedule" element={<User.Pages.Schedule />} />
           <Route path="/anime/:malId" element={<User.Pages.Anime />} />
-          <Route path="/profile/:id?" element={<User.Pages.Profile />} />
+          <Route path="/profile/:id?" element={<Navigate to="/watchlist" replace />} />
         </Route>
 
         {/* Reproductor: marco propio a pantalla completa */}
@@ -65,6 +69,7 @@ function App() {
           <Route path="/favorites" element={<User.Pages.Favorites />} />
           <Route path="/history" element={<User.Pages.History />} />
           <Route path="/settings" element={<User.Pages.Settings />} />
+          <Route path="/tv" element={<User.Pages.Link />} />
         </Route>
 
         {/* Admin routes */}
@@ -72,10 +77,16 @@ function App() {
           <Route index element={<Admin.Pages.Home />} />
           <Route path="/admin/catalog" element={<Admin.Pages.Catalog />} />
           <Route path="/admin/catalog/:id" element={<Admin.Pages.Episodes />} />
-          <Route path="/admin/accounts" element={<Admin.Pages.Accounts />} />
-          <Route path="/admin/jobs" element={<Admin.Pages.Jobs />} />
-          <Route path="/admin/logs" element={<Admin.Pages.Logs />} />
-          <Route path="/admin/settings" element={<Admin.Pages.Settings />} />
+          <Route path="/admin/comments" element={<Admin.Pages.Comments />} />
+
+          <Route element={<Protected.AdminOnly />} >
+            <Route path="/admin/accounts" element={<Admin.Pages.Accounts />} />
+            <Route path="/admin/jobs" element={<Admin.Pages.Jobs />} />
+            <Route path="/admin/plans" element={<Admin.Pages.Plans />} />
+            <Route path="/admin/subscribers" element={<Admin.Pages.Subscribers />} />
+            <Route path="/admin/logs" element={<Admin.Pages.Logs />} />
+            <Route path="/admin/settings" element={<Admin.Pages.Settings />} />
+          </Route>
         </Route>
 
       </Routes>

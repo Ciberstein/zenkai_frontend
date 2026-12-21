@@ -1,6 +1,7 @@
 {
   "Home": "Inicio",
   "Catalog": "Catálogo",
+  "Adult": "+18",
   "Search": "Buscar",
   "Seasons": "Temporadas",
   "Schedule": "Calendario",
@@ -13,10 +14,6 @@
   "Register": "Crear cuenta",
   "Logout": "Cerrar sesión",
   "Continue watching": "Continuar viendo",
-  "Remove from Continue watching": "Quitar de Continuar viendo",
-  "Removed from Continue watching": "Se quitó de Continuar viendo",
-  "Could not update Continue watching": "No se pudo actualizar Continuar viendo",
-  "Undo": "Deshacer",
   "Airing now": "En emisión",
   "Top anime": "Top anime",
   "Featured": "Destacados",

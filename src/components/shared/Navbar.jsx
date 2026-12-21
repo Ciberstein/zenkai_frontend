@@ -1,5 +1,7 @@
 import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import useAdultSite from '../../../hooks/useAdultSite'
+import useAdultAccess from '../../../hooks/useAdultAccess'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +12,7 @@ import Avatar from './Avatar'
 import Brand from './Brand'
 import Icon from './Icon'
 import clsx from 'clsx'
+import { ROLES } from '../../utils/roles'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -18,10 +21,11 @@ const LINKS = [
   { to: '/catalog', label: 'Catalog' },
   { to: '/seasons', label: 'Seasons' },
   { to: '/schedule', label: 'Schedule' },
+  { to: '/adult', label: 'Adult', adult: true },
 ];
 
 // Barra inferior del movil: los cinco destinos de uso diario, al alcance del
-// pulgar. Perfil se resuelve en el componente segun haya sesion o no.
+// pulgar. El ultimo (mi lista, o entrar sin sesion) se resuelve en el componente.
 const TABS = [
   { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/catalog', label: 'Catalog', icon: 'grid' },
@@ -56,6 +60,8 @@ const User = ({ auth }) => {
   }, []);
 
   const name = config?.['project_name'] ?? 'Zenkai';
+  const adult = useAdultSite();
+  const access = useAdultAccess();
 
   return (
     <>
@@ -68,10 +74,16 @@ const User = ({ auth }) => {
         )}
       >
         <nav className="mx-auto flex h-full max-w-375 items-center gap-2 px-4 sm:px-6 lg:px-10">
-          <Brand name={name} className="mr-4 lg:mr-8" />
+          <Brand name={name} kanji={!adult} className={adult ? 'mr-2' : 'mr-4 lg:mr-8'} />
+
+          {adult && (
+            <span className="cut-xs mr-4 bg-accent px-2 py-1 font-display text-[11px] font-bold leading-none tracking-[0.14em] text-accent-fg lg:mr-8">
+              +18
+            </span>
+          )}
 
           <ul className="hidden items-center gap-1 md:flex">
-            {LINKS.map(({ to, label, end }) => (
+            {LINKS.filter((link) => !link.adult || access.allowed).map(({ to, label, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -140,13 +152,12 @@ const User = ({ auth }) => {
                   </div>
 
                   <div className="border-t border-line pt-1.5">
-                    <MenuItem><Link to="/profile" className={ITEM}><Icon name="user" className="size-4.5 text-muted" />{t('Profile')}</Link></MenuItem>
                     <MenuItem><Link to="/watchlist" className={ITEM}><Icon name="list" className="size-4.5 text-muted" />{t('Watchlist')}</Link></MenuItem>
                     <MenuItem><Link to="/favorites" className={ITEM}><Icon name="heart" className="size-4.5 text-muted" />{t('Favorites')}</Link></MenuItem>
                     <MenuItem><Link to="/history" className={ITEM}><Icon name="history" className="size-4.5 text-muted" />{t('History')}</Link></MenuItem>
                     <MenuItem><Link to="/settings" className={ITEM}><Icon name="settings" className="size-4.5 text-muted" />{t('Settings')}</Link></MenuItem>
 
-                    {account?.authority >= 30000 && (
+                    {account?.authority >= ROLES.MODERATOR && (
                       <MenuItem><Link to="/admin" className={ITEM}><Icon name="shield" className="size-4.5 text-muted" />Administración</Link></MenuItem>
                     )}
                   </div>
@@ -201,14 +212,14 @@ const User = ({ auth }) => {
 
           <li className="flex-1">
             <NavLink
-              to={auth ? '/profile' : '/login'}
+              to={auth ? '/watchlist' : '/login'}
               className={({ isActive }) => clsx(
                 'flex flex-col items-center gap-1 py-2.5 font-mono text-[10px] uppercase tracking-wider transition-colors',
                 isActive ? 'text-accent-text' : 'text-muted',
               )}
             >
-              <Icon name="user" className="size-5.5" />
-              {auth ? t('Profile') : 'Entrar'}
+              <Icon name={auth ? 'list' : 'user'} className="size-5.5" />
+              {auth ? t('Watchlist') : 'Entrar'}
             </NavLink>
           </li>
         </ul>

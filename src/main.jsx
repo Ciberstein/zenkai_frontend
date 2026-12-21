@@ -6,6 +6,11 @@ import { createRoot } from 'react-dom/client'
 import store from './store/index'
 import App from './App.jsx'
 import './index.css'
+import { setup as setupInstall } from './utils/install.js'
+import { setup as setupTV } from './utils/tv.js'
+
+setupInstall()
+setupTV()
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

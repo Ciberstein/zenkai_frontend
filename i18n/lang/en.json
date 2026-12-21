@@ -1,6 +1,7 @@
 {
   "Home": "Home",
   "Catalog": "Catalog",
+  "Adult": "18+",
   "Search": "Search",
   "Seasons": "Seasons",
   "Schedule": "Schedule",
@@ -13,10 +14,6 @@
   "Register": "Sign up",
   "Logout": "Log out",
   "Continue watching": "Continue watching",
-  "Remove from Continue watching": "Remove from Continue watching",
-  "Removed from Continue watching": "Removed from Continue watching",
-  "Could not update Continue watching": "Could not update Continue watching",
-  "Undo": "Undo",
   "Airing now": "Airing now",
   "Top anime": "Top anime",
   "Featured": "Featured",

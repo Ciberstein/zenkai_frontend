@@ -50,10 +50,10 @@ export const SeasonsPage = () => {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader eyebrow="Por temporada" title={t('Seasons')}>
-        <div className="w-32">
+        <div className="w-[calc(40%-0.375rem)] sm:w-32">
           <Select full label={t('Year')} value={year ?? ''} onChange={go('year')} data={YEARS} placeholder="Año" />
         </div>
-        <div className="w-44">
+        <div className="w-[calc(60%-0.375rem)] sm:w-44">
           <Select full label="Temporada" value={season ?? ''} onChange={go('season')} data={SEASONS} placeholder="Temporada" />
         </div>
       </PageHeader>

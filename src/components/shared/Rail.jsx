@@ -33,7 +33,8 @@ const Arrow = ({ side, disabled, onClick }) => (
 // Fila horizontal con scroll nativo y snap: mas fluido en movil que un carrusel
 // con JS, y no rompe el teclado ni el lector de pantalla. Las flechas solo
 // aparecen en escritorio y solo cuando hay hacia donde ir.
-const Rail = ({ title, items = [], to = null, ranked = false, render = null, eyebrow = null }) => {
+// `itemClass` cambia el ancho de cada elemento (por defecto el de un cartel vertical).
+const Rail = ({ title, items = [], to = null, ranked = false, render = null, eyebrow = null, itemClass = null }) => {
 
   const scroller = React.useRef(null);
   const [edge, setEdge] = React.useState({ start: true, end: false });
@@ -97,18 +98,18 @@ const Rail = ({ title, items = [], to = null, ranked = false, render = null, eye
                 'shrink-0 snap-start',
                 ranked
                   ? 'relative w-46 sm:w-52 md:w-60'
-                  : 'w-35 sm:w-40 md:w-44 lg:w-48',
+                  : (itemClass ?? 'w-35 sm:w-40 md:w-44 lg:w-48'),
               )}
             >
               {ranked && (
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    'rank-numeral pointer-events-none absolute bottom-[3.4rem] select-none',
+                    'rank-numeral pointer-events-none absolute bottom-13.6 select-none',
                     // El 10 lleva dos cifras en el mismo hueco: mas pequeno y apretado
                     // para que el poster no se coma el cero.
                     index + 1 >= 10
-                      ? '-left-4 text-[5.5rem] tracking-[-0.1em] md:text-[7.5rem]'
+                      ? '-left-4 text-[5.5rem] -tracking-widest md:text-[7.5rem]'
                       : '-left-1 text-[8rem] md:text-[10.5rem]',
                   )}
                 >

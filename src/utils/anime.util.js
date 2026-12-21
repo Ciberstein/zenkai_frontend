@@ -30,6 +30,13 @@ export const synopsis = (anime) =>
     .replace(/\(Source:[^)]*\)/gi, '')
     .trim() || null;
 
+// Tipo de produccion tal cual viene de MyAnimeList (TV, Movie, OVA...), sin traducir.
+// "unknown" no dice nada, asi que no se muestra.
+export const typeLabel = (anime) => {
+  const type = anime?.type;
+  return !type || type.toLowerCase() === 'unknown' ? null : type;
+};
+
 export const STATUS_LABEL = {
   'Currently Airing': 'En emisión',
   'Finished Airing': 'Finalizado',

@@ -6,8 +6,10 @@ import { historyThunk } from '../../../../store/slices/history.slice'
 import { API_ROUTES } from '../../../../api/routes'
 import api from '../../../../api/axios'
 import { Button } from '../../../material'
+import LazyImage from '../../../shared/LazyImage'
 import NoData from '../../../shared/NoData'
 import PageHeader from '../../../shared/PageHeader'
+import Pager from '../../../shared/Pager'
 import formatTime from '../../../../utils/formatTime'
 import formatDate from '../../../../utils/formatDate'
 import percent from '../../../../utils/progress.util'
@@ -19,17 +21,21 @@ export const HistoryPage = () => {
 
   const history = useSelector(state => state.history);
 
+  const [page, setPage] = React.useState(1);
+  const top = React.useRef(null);
+
   React.useEffect(() => {
-    dispatch(historyThunk());
-  }, []);
+    dispatch(historyThunk({ page }));
+  }, [page]);
 
   const clear = async () => {
     await api.delete(`${API_ROUTES.USER}/history`);
-    dispatch(historyThunk());
+    if (page > 1) setPage(1);
+    else dispatch(historyThunk({ page: 1 }));
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    <div ref={top} className="flex scroll-mt-[calc(var(--nav-h)+1rem)] flex-col gap-8">
       <PageHeader eyebrow="Tu biblioteca" title={t('History')}>
         {history.data.length > 0 && (
           <Button color="danger" size="sm" onClick={clear}>Borrar historial</Button>
@@ -44,11 +50,9 @@ export const HistoryPage = () => {
                 to={`/watch/${entry.anime?.malId}/${entry.episode?.number}`}
                 className="flex items-center gap-4 border border-line bg-surface/60 p-3 transition-[background-color,transform] duration-200 hover:bg-surface-2/70"
               >
-                <img
+                <LazyImage
                   src={entry.episode?.thumbnail ?? entry.anime?.image}
-                  alt=""
-                  loading="lazy"
-                  className="h-16 w-28 shrink-0 object-cover"
+                  className="h-16 w-28 shrink-0 bg-surface-2 object-cover"
                 />
 
                 <div className="min-w-0 flex-1">
@@ -75,6 +79,8 @@ export const HistoryPage = () => {
       ) : (
         <NoData message="Todavía no viste ningún episodio" />
       )}
+
+      <Pager page={page} pages={history.pagination?.pages ?? 1} onChange={setPage} anchor={top} />
     </div>
   )
 }

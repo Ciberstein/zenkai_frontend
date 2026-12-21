@@ -15,7 +15,7 @@ const PageHeader = ({ eyebrow = null, title, description = null, children = null
       {description && <p className="max-w-xl text-[15px] text-muted">{description}</p>}
     </div>
 
-    {children && <div className="flex flex-wrap items-end gap-3">{children}</div>}
+    {children && <div className="flex min-w-0 max-w-full flex-wrap items-end gap-3 max-sm:w-full">{children}</div>}
   </header>
 )
 

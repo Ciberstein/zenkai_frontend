@@ -109,14 +109,28 @@ const Hero = ({ items = [], auth = false }) => {
             )}
           />
         ))}
+        {/* Movil: el poster nitido arriba, a todo lo ancho (como la portada de Crunchyroll en el
+            telefono); el texto queda debajo, sobre el fundido al fondo. */}
+        {slides.map((item, index) => (
+          <img
+            key={`m-${malId(item)}`}
+            src={image(item)}
+            alt=""
+            className={clsx(
+              'absolute inset-x-0 top-0 h-[82%] w-full object-cover object-top transition-opacity duration-1000 ease-out lg:hidden',
+              index === active ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+        ))}
+        <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/80 via-35% to-bg/10 lg:hidden" />
         <div className="grid-hud absolute inset-0" />
         <div className="scrim absolute inset-0" />
         <div className="scrim-x absolute inset-0 opacity-80" />
       </div>
 
-      <div className="gutter relative flex min-h-150 items-end gap-10 pb-32 pt-[calc(var(--nav-h)+3rem)] lg:h-[min(88vh,860px)] lg:justify-between">
+      <div className="gutter relative flex min-h-[min(150vw,46rem)] items-end gap-10 pb-16 pt-[calc(var(--nav-h)+3rem)] sm:min-h-150 sm:pb-32 lg:h-[min(88vh,860px)] lg:justify-between">
         {/* key: al cambiar de slide el bloque entero se vuelve a montar y entra. */}
-        <div key={id} className="flex max-w-3xl animate-fade-up flex-col gap-5">
+        <div key={id} className="flex w-full max-w-3xl animate-fade-up flex-col gap-4 sm:gap-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-[0.14em] text-fg/80">
             <span className="cut-xs bg-accent px-3 py-1 font-bold text-accent-fg">
               Tendencia {String(active + 1).padStart(2, '0')}
@@ -151,13 +165,13 @@ const Hero = ({ items = [], auth = false }) => {
           </ul>
 
           {text && (
-            <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-fg/80 md:text-[17px]">
+            <p className="line-clamp-3 max-w-xl text-base max-sm:hidden leading-relaxed text-fg/80 md:text-[17px]">
               {text}
             </p>
           )}
 
           {genres.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-2 max-sm:hidden">
               {genres.map((genre) => (
                 <li key={genre.id}>
                   <Link
@@ -171,12 +185,13 @@ const Hero = ({ items = [], auth = false }) => {
             </ul>
           )}
 
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex items-center gap-3 sm:flex-wrap">
             <Button
               as={Link}
               to={current.available ? `/watch/${id}/1` : `/anime/${id}`}
               size="xl"
               color="accent"
+              className="max-sm:flex-1"
               icon={<Icon name="play" className="size-5" />}
             >
               {t('Watch now')}
@@ -188,9 +203,11 @@ const Hero = ({ items = [], auth = false }) => {
               color="glass"
               onClick={onList}
               aria-pressed={Boolean(listed[id])}
+              className="max-sm:w-14 max-sm:px-0"
               icon={<Icon name={listed[id] ? 'check' : 'plus'} className="size-5" />}
             >
-              {listed[id] ? 'En tu lista' : t('Add to list')}
+              {/* En el telefono solo el icono, como el marcador de Crunchyroll: el texto queda para el lector de pantalla */}
+              <span className="max-sm:sr-only">{listed[id] ? 'En tu lista' : t('Add to list')}</span>
             </Button>
           </div>
         </div>

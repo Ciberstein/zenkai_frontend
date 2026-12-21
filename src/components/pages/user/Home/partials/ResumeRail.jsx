@@ -1,47 +1,25 @@
 import React from 'react'
-import { useDispatch } from 'react-redux'
-import { changeResumeVisibility } from '../../../../../store/slices/resume.slice'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icon from '../../../../shared/Icon'
+import Rail from '../../../../shared/Rail'
 import percent from '../../../../../utils/progress.util'
 import formatTime from '../../../../../utils/formatTime'
+import LazyImage from '../../../../shared/LazyImage'
 
 // ─── ResumeRail ───────────────────────────────────────────────────────────────
 
 // Enlaza directo al episodio a medias, no a la ficha: es lo que se espera de
 // una fila de "continuar viendo". Formato apaisado porque aqui importa el
-// fotograma, no el cartel.
+// fotograma, no el cartel. Va dentro de Rail para tener sus flechas: con el raton no
+// hay otra forma de ver lo que no cabe en pantalla.
 const ResumeRail = ({ items = [] }) => {
 
   const { t } = useTranslation();
 
-  const dispatch = useDispatch();
-  const [busy, setBusy] = React.useState(false);
-  const [notice, setNotice] = React.useState(null);
-  const undo = React.useRef(null);
+  if (!items.length) return null;
 
-  React.useEffect(() => {
-    if (!notice) return;
-    if (notice.focus) undo.current?.focus({ preventScroll: true });
-    const timer = setTimeout(() => setNotice(null), 8000);
-    return () => clearTimeout(timer);
-  }, [notice]);
-
-  const change = async (entry, hidden, focus) => {
-    setBusy(true);
-    setNotice(null);
-    try {
-      await dispatch(changeResumeVisibility(entry.animeId, hidden));
-      if (hidden) setNotice({ entry, focus });
-    } catch {
-      setNotice({ error: true, entry: hidden ? null : entry, focus });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const episodeLink = (entry) => {
+  const card = (entry) => {
     const left = Math.max((entry.duration ?? 0) - (entry.progress ?? 0), 0);
 
     return (
@@ -50,7 +28,7 @@ const ResumeRail = ({ items = [] }) => {
         className="group/resume block"
       >
         <div className="cut relative aspect-video overflow-hidden bg-surface-2">
-          <img alt="" loading="lazy"
+          <LazyImage
             src={entry.episode?.thumbnail ?? entry.anime?.image}
             className="size-full object-cover transition-transform duration-700 ease-out-expo group-hover/resume:scale-105"
           />
@@ -87,45 +65,7 @@ const ResumeRail = ({ items = [] }) => {
     )
   };
 
-  const card = (entry) => (
-    <div key={entry.id} className="group/card relative w-72 shrink-0 snap-start sm:w-80">
-      {episodeLink(entry)}
-      <button
-        type="button"
-        disabled={busy}
-        title={t('Remove from Continue watching')}
-        aria-label={`${t('Remove from Continue watching')} · ${entry.anime?.title}`}
-        onClick={event => change(entry, true, event.detail === 0)}
-        className="absolute top-2 right-2 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-black/75 text-white transition hover:bg-accent hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-accent [@media(hover:hover)]:opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100"
-      >
-        <Icon name="x" className="size-5" />
-      </button>
-    </div>
-  );
-
-  return (
-    <>
-      {items.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-[24px] md:text-[32px]">{t('Continue watching')}</h2>
-          <div className="no-scrollbar stagger -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pt-2 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-            {items.map(card)}
-          </div>
-        </section>
-      )}
-      {notice && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-50 flex w-max max-w-[92vw] -translate-x-1/2 items-center gap-4 rounded-lg bg-surface-2 px-5 py-3 shadow-xl">
-          <span className="text-sm">{notice.error ? t('Could not update Continue watching') : t('Removed from Continue watching')}</span>
-          {notice.entry && (
-            <button ref={undo} type="button" className="cursor-pointer p-2 font-semibold text-accent-text"
-              onClick={() => change(notice.entry, false, notice.focus)}>
-              {t('Undo')}
-            </button>
-          )}
-        </div>
-      )}
-    </>
-  )
+  return <Rail title={t('Continue watching')} items={items} render={card} itemClass="w-72 sm:w-80" />
 }
 
 export default ResumeRail

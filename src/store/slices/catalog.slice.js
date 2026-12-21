@@ -9,26 +9,21 @@ const catalogSlice = createSlice({
   initialState: { data: [], pagination: null },
   reducers: {
     setCatalog: (state, action) => action.payload,
-    // El scroll infinito concatena en vez de reemplazar; la paginacion
-    // siempre se queda con la de la ultima respuesta.
-    appendCatalog: (state, action) => ({
-      data: [...state.data, ...action.payload.data],
-      pagination: action.payload.pagination,
-    }),
   },
 });
 
-export const { setCatalog, appendCatalog } = catalogSlice.actions;
+export const { setCatalog } = catalogSlice.actions;
 
 export default catalogSlice.reducer;
 
-export const catalogThunk = (filters = {}, { append = false } = {}) => async (dispatch) => {
-  if (!append) dispatch(setLoad(false));
+// Una pagina cada vez (la pide el servidor): el DOM no crece con cada pagina que se visita.
+export const catalogThunk = (filters = {}) => async (dispatch) => {
+  dispatch(setLoad(false));
 
   const url = `${API_ROUTES.PUBLIC}/anime`;
   await api
     .get(url, { params: filters })
-    .then((res) => dispatch(append ? appendCatalog(res.data) : setCatalog(res.data)))
+    .then((res) => dispatch(setCatalog(res.data)))
     .catch((err) => appError(err))
     .finally(() => dispatch(setLoad(true)));
 };
