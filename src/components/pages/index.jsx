@@ -26,6 +26,8 @@ import { MangaReaderPage as UserMangaReader } from "./user/Manga/MangaReaderPage
 import { HomePage as AdminHome } from "./admin/Home/HomePage";
 import { CatalogPage as AdminCatalog } from "./admin/Catalog/CatalogPage";
 import { EpisodesPage as AdminEpisodes } from "./admin/Episodes/EpisodesPage";
+import { MangaPage as AdminManga } from "./admin/Manga/MangaPage";
+import { MangaChaptersPage as AdminMangaChapters } from "./admin/Manga/MangaChaptersPage";
 import { CommentsPage as AdminComments } from "./admin/Comments/CommentsPage";
 import { AccountsPage as AdminAccounts } from "./admin/Accounts/AccountsPage";
 import { LogsPage as AdminLogs } from "./admin/Logs/LogsPage";
@@ -70,6 +72,8 @@ export const Admin = {
     Home: AdminHome,
     Catalog: AdminCatalog,
     Episodes: AdminEpisodes,
+    Manga: AdminManga,
+    MangaChapters: AdminMangaChapters,
     Accounts: AdminAccounts,
     Comments: AdminComments,
     Logs: AdminLogs,

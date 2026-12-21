@@ -10,11 +10,23 @@ import useDebounce from '../../../../../hooks/useDebounce'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const SCOPES = [
-  { value: '', label: 'Todos' },
-  { value: 'episode', label: 'De episodios' },
-  { value: 'anime', label: 'De la serie' },
+const KINDS = [
+  { value: 'anime', label: 'Anime' },
+  { value: 'manga', label: 'Manga' },
 ];
+
+const SCOPES = {
+  anime: [
+    { value: '', label: 'Todos' },
+    { value: 'episode', label: 'De episodios' },
+    { value: 'anime', label: 'De la serie' },
+  ],
+  manga: [
+    { value: '', label: 'Todos' },
+    { value: 'chapter', label: 'De capítulos' },
+    { value: 'manga', label: 'De la ficha' },
+  ],
+};
 
 const SPOILER = [
   { value: '', label: 'Con y sin spoiler' },
@@ -48,11 +60,20 @@ const Row = ({ comment, mine, onSpoiler, onRemove }) => {
         </p>
 
         <p className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted">
-          {comment.anime ? (
+          {comment.manga ? (
+            <a href={`/manga/${comment.manga.malId}`} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent-text hover:underline">
+              {comment.manga.title}
+            </a>
+          ) : comment.anime ? (
             <a href={`/anime/${comment.anime.malId}`} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-accent-text hover:underline">
               {comment.anime.title}
             </a>
-          ) : 'Serie eliminada'}
+          ) : 'Obra eliminada'}
+          {comment.chapter && (
+            <a href={`/manga/${comment.manga?.malId}/read/${comment.chapter.number}`} target="_blank" rel="noopener noreferrer" className="hover:text-fg hover:underline">
+              · Capítulo {comment.chapter.number}
+            </a>
+          )}
           {comment.episode && (
             <a href={`/watch/${comment.anime?.malId}/${comment.episode.number}`} target="_blank" rel="noopener noreferrer" className="hover:text-fg hover:underline">
               · Episodio {comment.episode.number}
@@ -93,6 +114,7 @@ export const CommentsPage = () => {
 
   const [query, setQuery] = React.useState('');
   const debounced = useDebounce(query);
+  const [kind, setKind] = React.useState('anime');
   const [scope, setScope] = React.useState('');
   const [spoiler, setSpoiler] = React.useState('');
   const [page, setPage] = React.useState(1);
@@ -101,23 +123,28 @@ export const CommentsPage = () => {
   const [error, setError] = React.useState(null);
 
   // Un filtro nuevo vuelve a la primera pagina.
-  React.useEffect(() => { setPage(1); }, [debounced, scope, spoiler]);
+  React.useEffect(() => { setPage(1); }, [debounced, scope, spoiler, kind]);
+
+  // Cada tipo tiene sus propios ambitos: al cambiar, el filtro anterior ya no vale.
+  const changeKind = (value) => { setKind(value); setScope(''); setData(null); };
+
+  const base = `${API_ROUTES.ADMIN}/comments${kind === 'manga' ? '/manga' : ''}`;
 
   const load = React.useCallback(() => {
-    return api.get(`${API_ROUTES.ADMIN}/comments`, { params: { q: debounced || undefined, scope: scope || undefined, spoiler: spoiler || undefined, page } })
+    return api.get(base, { params: { q: debounced || undefined, scope: scope || undefined, spoiler: spoiler || undefined, page } })
       .then((res) => { setData(res.data); setError(null); })
       .catch((err) => setError(err.response?.data?.message ?? err.message));
-  }, [debounced, scope, spoiler, page]);
+  }, [base, debounced, scope, spoiler, page]);
 
   React.useEffect(() => { load(); }, [load]);
 
   const onSpoiler = async (comment) => {
-    await api.patch(`${API_ROUTES.ADMIN}/comments/${comment.id}`, { spoiler: !comment.spoiler });
+    await api.patch(`${base}/${comment.id}`, { spoiler: !comment.spoiler });
     await load();
   };
 
   const onRemove = async (comment) => {
-    await api.delete(`${API_ROUTES.ADMIN}/comments/${comment.id}`);
+    await api.delete(`${base}/${comment.id}`);
     // Si era el ultimo de la pagina, se retrocede una para no quedarse en una vacia.
     if (data.data.length === 1 && page > 1) setPage(page - 1);
     else await load();
@@ -140,7 +167,8 @@ export const CommentsPage = () => {
           onChange={(event) => setQuery(event.target.value)}
           className="w-full sm:max-w-xs"
         />
-        <Select value={scope} onChange={setScope} data={SCOPES} className="min-w-40" />
+        <Select value={kind} onChange={changeKind} data={KINDS} className="min-w-32" />
+        <Select value={scope} onChange={setScope} data={SCOPES[kind]} className="min-w-40" />
         <Select value={spoiler} onChange={setSpoiler} data={SPOILER} className="min-w-48" />
       </div>
 
