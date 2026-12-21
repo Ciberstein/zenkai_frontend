@@ -3,6 +3,12 @@
 SPA de la plataforma de streaming de anime. React 19 + Vite, Redux Toolkit,
 Tailwind 4 y MUI, contra la API de `zenkai_backend`.
 
+## Continuar viendo
+
+La × de cada tarjeta quita el anime sin borrar su historial. Se puede deshacer durante ocho segundos. El reproductor informa `played: true` cuando comienza la reproducción para recuperar el episodio pendiente.
+
+Desplegar primero la API con `PATCH /api/v1/me/history/resume/:animeId`. Ejecutar `node --test test/resume.test.js` para probar con la API simulada.
+
 ## Arranque
 
 ```bash
