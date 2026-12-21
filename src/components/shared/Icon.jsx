@@ -48,6 +48,7 @@ const PATHS = {
   smartphone: <><rect x="7" y="3.5" width="10" height="17" rx="2" /><path d="M11 17.5h2" /></>,
   tablet: <><rect x="5" y="3.5" width="14" height="17" rx="2" /><path d="M11 17.5h2" /></>,
   copy: <><rect x="8.5" y="8.5" width="11" height="11" rx="2" /><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" /></>,
+  book: <path d="M4.5 5.5a1 1 0 0 1 1-1H11a2 2 0 0 1 1 .3 2 2 0 0 1 1-.3h5.5a1 1 0 0 1 1 1v12.5a1 1 0 0 1-1 1H13a1.5 1.5 0 0 0-1 .5 1.5 1.5 0 0 0-1-.5H5.5a1 1 0 0 1-1-1V5.5ZM12 4.8V19" />,
   bell: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5ZM10 20.5a2 2 0 0 0 4 0" />,
 };
 

@@ -17,6 +17,10 @@ import { FavoritesPage as UserFavorites } from "./user/Favorites/FavoritesPage";
 import { HistoryPage as UserHistory } from "./user/History/HistoryPage";
 import { SettingsPage as UserSettings } from "./user/Settings/SettingsPage";
 import { LinkPage as UserLink } from "./user/Link/LinkPage";
+import { MangaCatalogPage as UserMangaCatalog } from "./user/Manga/MangaCatalogPage";
+import { MangaPage as UserManga } from "./user/Manga/MangaPage";
+import { MangaLibraryPage as UserMangaLibrary } from "./user/Manga/MangaLibraryPage";
+import { MangaReaderPage as UserMangaReader } from "./user/Manga/MangaReaderPage";
 
 // Admin Routes
 import { HomePage as AdminHome } from "./admin/Home/HomePage";
@@ -54,6 +58,10 @@ export const User = {
     History: UserHistory,
     Settings: UserSettings,
     Link: UserLink,
+    MangaCatalog: UserMangaCatalog,
+    Manga: UserManga,
+    MangaLibrary: UserMangaLibrary,
+    MangaReader: UserMangaReader,
   }
 };
 
