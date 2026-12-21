@@ -20,6 +20,7 @@ import { ROLES } from '../../utils/roles'
 const LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/catalog', label: 'Catalog' },
+  { to: '/manga', label: 'Manga' },
   { to: '/seasons', label: 'Seasons' },
   { to: '/schedule', label: 'Schedule' },
   { to: '/adult', label: 'Adult', adult: true },
@@ -30,6 +31,7 @@ const LINKS = [
 const TABS = [
   { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/catalog', label: 'Catalog', icon: 'grid' },
+  { to: '/manga', label: 'Manga', icon: 'book' },
   { to: '/search', label: 'Search', icon: 'search' },
   { to: '/schedule', label: 'Schedule', icon: 'calendar' },
 ];
@@ -180,6 +182,7 @@ const User = ({ auth }) => {
                     <MenuItem><Link to="/watchlist" className={ITEM}><Icon name="list" className="size-4.5 text-muted" />{t('Watchlist')}</Link></MenuItem>
                     <MenuItem><Link to="/favorites" className={ITEM}><Icon name="heart" className="size-4.5 text-muted" />{t('Favorites')}</Link></MenuItem>
                     <MenuItem><Link to="/history" className={ITEM}><Icon name="history" className="size-4.5 text-muted" />{t('History')}</Link></MenuItem>
+                    <MenuItem><Link to="/manga/library" className={ITEM}><Icon name="book" className="size-4.5 text-muted" />Mi biblioteca de manga</Link></MenuItem>
                     <MenuItem><Link to="/settings" className={ITEM}><Icon name="settings" className="size-4.5 text-muted" />{t('Settings')}</Link></MenuItem>
 
                     {account?.authority >= ROLES.MODERATOR && (

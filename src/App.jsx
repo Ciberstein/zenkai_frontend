@@ -57,6 +57,8 @@ function App() {
           <Route path="/seasons/:year?/:season?" element={<User.Pages.Seasons />} />
           <Route path="/schedule" element={<User.Pages.Schedule />} />
           <Route path="/anime/:malId" element={<User.Pages.Anime />} />
+          <Route path="/manga" element={<User.Pages.MangaCatalog />} />
+          <Route path="/manga/:malId" element={<User.Pages.Manga />} />
           <Route path="/profile/:id?" element={<Navigate to="/watchlist" replace />} />
         </Route>
 
@@ -66,6 +68,7 @@ function App() {
         {/* Reproductor: marco propio a pantalla completa */}
         <Route path="/" element={<Protected.Watch />} >
           <Route path="/watch/:malId/:number" element={<User.Pages.Watch />} />
+          <Route path="/manga/:malId/read/:number" element={<User.Pages.MangaReader />} />
         </Route>
 
         {/* Library routes (requieren sesion) */}
@@ -73,6 +76,7 @@ function App() {
           <Route path="/watchlist" element={<User.Pages.Watchlist />} />
           <Route path="/favorites" element={<User.Pages.Favorites />} />
           <Route path="/history" element={<User.Pages.History />} />
+          <Route path="/manga/library/:tab?" element={<User.Pages.MangaLibrary />} />
           <Route path="/settings" element={<User.Pages.Settings />} />
           <Route path="/tv" element={<User.Pages.Link />} />
         </Route>
@@ -82,6 +86,8 @@ function App() {
           <Route index element={<Admin.Pages.Home />} />
           <Route path="/admin/catalog" element={<Admin.Pages.Catalog />} />
           <Route path="/admin/catalog/:id" element={<Admin.Pages.Episodes />} />
+          <Route path="/admin/manga" element={<Admin.Pages.Manga />} />
+          <Route path="/admin/manga/:id" element={<Admin.Pages.MangaChapters />} />
           <Route path="/admin/comments" element={<Admin.Pages.Comments />} />
 
           <Route element={<Protected.AdminOnly />} >

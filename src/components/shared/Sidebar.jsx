@@ -10,6 +10,7 @@ import stats from '../../services/stats.services'
 const ITEMS = [
   { to: '/admin', label: 'Panel', end: true },
   { to: '/admin/catalog', label: 'Catalog' },
+  { to: '/admin/manga', label: 'Manga' },
   { to: '/admin/comments', label: 'Comentarios' },
   { to: '/admin/accounts', label: 'Cuentas', adminOnly: true },
   { to: '/admin/jobs', label: 'Tareas', adminOnly: true },

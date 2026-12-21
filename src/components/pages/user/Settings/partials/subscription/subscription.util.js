@@ -23,6 +23,8 @@ export const benefits = (entitlements) => [
   { icon: 'monitor', label: entitlements.maxHeight ? `Calidad hasta ${entitlements.maxHeight}p` : 'Máxima resolución', on: !entitlements.maxHeight, note: entitlements.maxHeight ? 'Sube a Premium para más' : null },
   { icon: 'shield', label: 'Sin anuncios', on: !entitlements.ads },
   { icon: 'star', label: 'Mejora con IA', on: entitlements.ai },
+  { icon: 'book', label: entitlements.chaptersPerDay ? `Manga: ${entitlements.chaptersPerDay} capítulos nuevos al día` : 'Manga sin límite diario', on: !entitlements.chaptersPerDay, note: entitlements.chaptersPerDay ? 'Sube a Premium para leer sin límite' : null },
+  { icon: 'star', label: 'Manga: acceso adelantado', on: entitlements.early },
   { icon: 'lock', label: 'Contenido +18', on: entitlements.adult },
 ];
 
