@@ -1,4 +1,7 @@
 import React from 'react'
+import { useDispatch } from 'react-redux'
+import { changeResumeVisibility } from '../../../../../store/slices/resume.slice'
+import { isTV } from '../../../../../utils/tv'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icon from '../../../../shared/Icon'
@@ -17,9 +20,32 @@ const ResumeRail = ({ items = [] }) => {
 
   const { t } = useTranslation();
 
-  if (!items.length) return null;
+  const dispatch = useDispatch();
+  const [busy, setBusy] = React.useState(false);
+  const [notice, setNotice] = React.useState(null);
+  const undo = React.useRef(null);
 
-  const card = (entry) => {
+  React.useEffect(() => {
+    if (!notice) return;
+    if (notice.focus) undo.current?.focus({ preventScroll: true });
+    const timer = setTimeout(() => setNotice(null), 8000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const change = async (entry, hidden, focus) => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await dispatch(changeResumeVisibility(entry.animeId, hidden));
+      if (hidden) setNotice({ entry, focus });
+    } catch {
+      setNotice({ error: true, entry: hidden ? null : entry, focus });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const episodeLink = (entry) => {
     const left = Math.max((entry.duration ?? 0) - (entry.progress ?? 0), 0);
 
     return (
@@ -65,7 +91,41 @@ const ResumeRail = ({ items = [] }) => {
     )
   };
 
-  return <Rail title={t('Continue watching')} items={items} render={card} itemClass="w-72 sm:w-80" />
+  const card = (entry) => (
+    <>
+      {episodeLink(entry)}
+      <button
+        type="button"
+        disabled={busy}
+        title={t('Remove from Continue watching')}
+        aria-label={`${t('Remove from Continue watching')} · ${entry.anime?.title}`}
+        onClick={event => change(entry, true, event.detail === 0 || isTV)}
+        className={isTV
+          ? 'mt-2 flex w-full items-center justify-center gap-2 bg-surface-2 py-2 text-sm'
+          : 'absolute top-2 right-2 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-black/75 text-white transition hover:bg-accent hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-accent [@media(hover:hover)]:opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100'}
+      >
+        <Icon name="x" className="size-5" />
+        {isTV && t('Remove from Continue watching')}
+      </button>
+    </>
+  );
+
+  return (
+    <>
+      <Rail title={t('Continue watching')} items={items} render={card} itemClass="group/card relative w-72 sm:w-80" />
+      {notice && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-50 flex w-max max-w-[92vw] -translate-x-1/2 items-center gap-4 rounded-lg bg-surface-2 px-5 py-3 shadow-xl">
+          <span className="text-sm">{notice.error ? t('Could not update Continue watching') : t('Removed from Continue watching')}</span>
+          {notice.entry && (
+            <button ref={undo} type="button" className="cursor-pointer p-2 font-semibold text-accent-text"
+              onClick={() => change(notice.entry, false, notice.focus)}>
+              {t('Undo')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
 }
 
 export default ResumeRail

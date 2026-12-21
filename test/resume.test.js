@@ -42,3 +42,16 @@ test('only actual playback is flagged in progress reports', async t => {
     assert.equal(post.mock.calls.at(-1).arguments[1].played, played === true);
   }
 });
+
+test('a failed undo keeps the title hidden and allows retry', async t => {
+  const state = store();
+  const patch = t.mock.method(api, 'patch', async () => ({}));
+  const get = t.mock.method(api, 'get', async () => ({ data: [other] }));
+  await state.dispatch(changeResumeVisibility(10, true));
+  patch.mock.mockImplementationOnce(async () => { throw new Error('offline'); });
+  await assert.rejects(state.dispatch(changeResumeVisibility(10, false)), /offline/);
+  assert.deepEqual(state.getState().resume, [other]);
+  get.mock.mockImplementation(async () => ({ data: [entry, other] }));
+  await state.dispatch(changeResumeVisibility(10, false));
+  assert.deepEqual(state.getState().resume, [entry, other]);
+});

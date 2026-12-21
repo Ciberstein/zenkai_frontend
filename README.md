@@ -126,6 +126,15 @@ When the user is **logged in** it:
 
 Guests are never asked for or sent any history.
 
+On Home, use the × on a Continue watching card to remove the entire title.
+On TV, move down from the card to the remove button. Undo is available for
+eight seconds, even after removing the last card. History and progress are
+preserved across devices. Playback on the web or Cast sets `played: true`
+on progress reports so the unfinished episode can return.
+
+Deploy the API with `PATCH /api/v1/me/history/resume/:animeId` first.
+Run `node --test test/resume.test.js` with Node 24 to test against a mocked API.
+
 ## Design system
 
 Tokens live in `src/index.css` (`--bg`, `--surface`, `--fg`, `--accent`, ...) and
