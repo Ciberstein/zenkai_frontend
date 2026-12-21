@@ -14,7 +14,8 @@ const useAdultAccess = () => {
 
   return {
     ready: !auth || Boolean(account?.id),
-    allowed: Boolean(auth && account?.authority >= ROLES.ADULT),
+    // Un perfil infantil nunca, tenga la cuenta el rol que tenga.
+    allowed: Boolean(auth && account?.authority >= ROLES.ADULT && !account?.profile?.isKids),
   };
 }
 

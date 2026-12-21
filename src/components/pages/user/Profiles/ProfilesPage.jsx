@@ -130,7 +130,7 @@ const ProfilesPage = ({ gate = false }) => {
                   aria-label="Agregar perfil"
                   className="group flex w-28 cursor-pointer flex-col items-center gap-3 outline-none sm:w-36"
                 >
-                  <span className="cut-sm grid size-24 place-items-center border border-dashed border-line text-muted transition-colors group-hover:border-accent group-hover:text-accent-text group-focus-visible:border-accent sm:size-32">
+                  <span className="cut-sm cut-dashed relative grid size-24 place-items-center text-muted transition-colors [--ring-color:var(--line)] [--t:1.5px] group-hover:text-accent-text group-hover:[--ring-color:var(--accent)] group-focus-visible:[--ring-color:var(--accent)] sm:size-32">
                     <Icon name="plus" className="size-10" />
                   </span>
 
