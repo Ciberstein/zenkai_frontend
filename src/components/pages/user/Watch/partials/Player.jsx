@@ -17,6 +17,7 @@ const Player = ({ episode, source, auth, onEnded }) => {
 
   const video = React.useRef(null);
   const lastReport = React.useRef(0);
+  const playedEpisode = React.useRef(null);
 
   // Devuelve la promesa para poder esperar a que el servidor lo guarde (al
   // terminar, antes de saltar al siguiente). Sin sesion no se reporta nada.
@@ -26,6 +27,7 @@ const Player = ({ episode, source, auth, onEnded }) => {
 
     return player_service.progress({
       episodeId: episode.id,
+      played: playedEpisode.current === episode.id,
       progress: node.currentTime,
       duration: node.duration,
     });
@@ -90,7 +92,11 @@ const Player = ({ episode, source, auth, onEnded }) => {
       autoPlay
       onLoadedMetadata={onLoadedMetadata}
       onTimeUpdate={onTimeUpdate}
-      onPause={report}
+      onPlaying={() => { playedEpisode.current = episode.id; }}
+      onPause={() => {
+        report();
+        playedEpisode.current = null;
+      }}
       onEnded={async () => { await report(); onEnded?.(); }}
       className="aspect-video w-full bg-black"
     />
