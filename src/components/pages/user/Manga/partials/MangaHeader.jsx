@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import clsx from 'clsx'
-import { Button, Select } from '../../../../material'
+import { Button } from '../../../../material'
 import Icon from '../../../../shared/Icon'
 import { image, LIST_STATUS, STATUS_LABEL, title, readPath } from '../../../../../utils/manga.util'
 
@@ -21,13 +21,12 @@ const Fact = ({ label, value }) => {
   )
 };
 
-const SCORES = Array.from({ length: 10 }, (_, i) => ({ value: 10 - i, label: String(10 - i) }));
 
 // ─── MangaHeader ──────────────────────────────────────────────────────────────
 
 // `library` = { status, favorited, score } del perfil (o null sin sesion); `read` = a donde lleva el boton
 // principal ({ number, resume, page }) o null si aun no hay capitulos que se puedan abrir.
-const MangaHeader = ({ manga, auth, library, read, onStatus, onFavorite, onScore }) => {
+const MangaHeader = ({ manga, auth, library, read, onTrack, onFavorite }) => {
 
   const [expanded, setExpanded] = React.useState(false);
 
@@ -118,16 +117,18 @@ const MangaHeader = ({ manga, auth, library, read, onStatus, onFavorite, onScore
 
             {auth && library && (
               <>
-                <div className="min-w-44 max-sm:flex-1">
-                  <Select
-                    size="xl"
-                    full
-                    value={library.status ?? ''}
-                    onChange={onStatus}
-                    placeholder="Añadir a mi lista"
-                    data={[...LIST_STATUS, ...(library.status ? [{ value: '__remove', label: 'Quitar de mi lista' }] : [])]}
-                  />
-                </div>
+                {/* El estado (Leyendo, En pausa, Completado…) lo decide el sistema según la lectura. */}
+                <Button
+                  size="xl"
+                  color="glass"
+                  className="max-sm:flex-1"
+                  onClick={onTrack}
+                  aria-pressed={Boolean(library.status)}
+                  title={library.status ? `Estado: ${LIST_STATUS.find((item) => item.value === library.status)?.label ?? library.status}` : undefined}
+                  icon={<Icon name={library.status ? 'check' : 'plus'} className="size-5" />}
+                >
+                  {library.status ? 'En tu lista' : 'Añadir a mi lista'}
+                </Button>
 
                 <button
                   type="button"
@@ -143,10 +144,6 @@ const MangaHeader = ({ manga, auth, library, read, onStatus, onFavorite, onScore
                 >
                   <Icon name="heart" className={clsx('size-5', library.favorited && 'fill-current')} />
                 </button>
-
-                <div className="w-28">
-                  <Select size="xl" full value={library.score ?? ''} onChange={onScore} placeholder="Mi nota" data={SCORES} />
-                </div>
               </>
             )}
           </div>
