@@ -276,7 +276,7 @@ export const MangaReaderPage = () => {
             onChange={(event) => { rememberLanguage(event.target.value); navigate(readPath(malId, chapter.number, event.target.value)); }}
             className="max-w-32 cursor-pointer border border-white/25 bg-black/60 px-2 py-1.5 text-xs"
           >
-            {translations.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
+            {translations.map((item) => <option key={item.language} value={item.language}>{languageName(item.language, item.label)}</option>)}
           </select>
         )}
 

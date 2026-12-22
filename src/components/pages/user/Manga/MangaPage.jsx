@@ -112,7 +112,7 @@ export const MangaPage = () => {
   if (blocked) return <Navigate to="/manga" replace />;
   if (!manga) return null;
 
-  const languages = [...new Set(chapters.map((chapter) => chapter.language))].sort();
+  const languages = [...new Map(chapters.map((chapter) => [chapter.language, { code: chapter.language, label: chapter.languageLabel }])).values()].sort((a, b) => a.code.localeCompare(b.code));
   const inLanguage = chapters.filter((chapter) => chapter.language === language);
   const onLanguage = (code) => { rememberLanguage(code); setLanguage(code); };
 

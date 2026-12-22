@@ -41,7 +41,9 @@ export const limitReset = () => {
 export const DEFAULT_LANGUAGE = 'es';
 const LANGUAGE_KEY = 'zk_manga_language';
 
-export const languageName = (code) => {
+// `label`: el nombre visible que se puso al subirlo; sin el, el del codigo.
+export const languageName = (code, label) => {
+  if (label && label.trim()) return label.trim();
   try {
     const name = new Intl.DisplayNames(['es'], { type: 'language' }).of(code);
     return name ? name.charAt(0).toUpperCase() + name.slice(1) : code;

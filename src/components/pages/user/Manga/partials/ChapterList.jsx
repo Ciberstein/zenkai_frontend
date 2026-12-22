@@ -99,7 +99,7 @@ const ChapterList = ({ malId, chapters = [], loading = false, languages = [], la
               onChange={(event) => { onLanguage(event.target.value); setPage(1); }}
               className="cursor-pointer border border-line bg-surface px-2 py-1.5 text-xs normal-case tracking-normal text-fg"
             >
-              {languages.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
+              {languages.map((item) => <option key={item.code} value={item.code}>{languageName(item.code, item.label)}</option>)}
             </select>
           </label>
         )}
