@@ -81,31 +81,27 @@ export const MangaPage = () => {
     let current = true;
     manga_service.state(malId).then((res) => {
       if (!current || !res.data) return;
-      setLibrary({ status: res.data.tracked ? res.data.status : null, favorited: res.data.favorited, score: res.data.score });
+      setLibrary({ status: res.data.tracked ? res.data.status : null, favorited: res.data.favorited });
     });
 
     return () => { current = false; };
   }, [malId, auth]);
 
-  const onStatus = async (value) => {
-    if (value === '__remove') {
-      await manga_service.untrack(malId);
-      setLibrary((prev) => ({ ...prev, status: null }));
+  // Añadir o quitar de la lista; el estado lo va cambiando el servidor segun se lee.
+  const onTrack = async () => {
+    if (library.status) {
+      const res = await manga_service.untrack(malId);
+      if (!res.error) setLibrary((prev) => ({ ...prev, status: null }));
       return;
     }
 
-    const res = await manga_service.track(malId, value);
-    if (!res.error) setLibrary((prev) => ({ ...prev, status: value }));
+    const res = await manga_service.track(malId, 'planned');
+    if (!res.error) setLibrary((prev) => ({ ...prev, status: 'planned' }));
   };
 
   const onFavorite = async () => {
     const res = library.favorited ? await manga_service.unfavorite(malId) : await manga_service.favorite(malId);
     if (!res.error) setLibrary((prev) => ({ ...prev, favorited: !prev.favorited }));
-  };
-
-  const onScore = async (value) => {
-    const res = await manga_service.rate(malId, value);
-    if (!res.error) setLibrary((prev) => ({ ...prev, score: Number(value) }));
   };
 
   // Una obra que el servidor niega (+18 sin rol, perfil infantil) o que no existe: se vuelve al catalogo sin mas.
@@ -125,9 +121,8 @@ export const MangaPage = () => {
         auth={auth}
         library={library}
         read={target(inLanguage)}
-        onStatus={onStatus}
+        onTrack={onTrack}
         onFavorite={onFavorite}
-        onScore={onScore}
       />
 
       <ChapterList malId={malId} chapters={inLanguage} loading={loadingChapters} languages={languages} language={language} onLanguage={onLanguage} />

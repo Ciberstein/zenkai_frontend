@@ -38,7 +38,6 @@ const untrack = (malId) => wrap(api.delete(`${USER}/list/${malId}`));
 const favorites = (params) => wrap(api.get(`${USER}/favorites`, { params }));
 const favorite = (malId) => wrap(api.post(`${USER}/favorites/${malId}`));
 const unfavorite = (malId) => wrap(api.delete(`${USER}/favorites/${malId}`));
-const rate = (malId, score) => wrap(api.post(`${USER}/ratings/${malId}`, { score }));
 const comment = (malId, payload) => wrap(api.post(`${USER}/comments/${malId}`, payload));
 const uncomment = (id) => wrap(api.delete(`${USER}/comments/${id}`));
 const history = (params) => wrap(api.get(`${USER}/history`, { params }));
@@ -49,7 +48,7 @@ const clearHistory = () => wrap(api.delete(`${USER}/history`));
 
 const manga = {
   search, genres, detail, chapters, chapter, recommendations, related, comments,
-  state, list, track, untrack, favorites, favorite, unfavorite, rate, comment, uncomment,
+  state, list, track, untrack, favorites, favorite, unfavorite, comment, uncomment,
   history, resume, progress, removeHistory, clearHistory,
 };
 
