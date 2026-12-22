@@ -1,11 +1,12 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import library_service from '../../../../services/library.services'
 import manga_service from '../../../../services/manga.services'
 import { watchlistThunk, removeFromWatchlist } from '../../../../store/slices/watchlist.slice'
-import { Tabs, Tag, Select, PosterGridSkeleton } from '../../../material'
+import { Tabs, Tag, PosterGridSkeleton } from '../../../material'
+import KindSelect, { useKind } from '../../../shared/KindSelect'
 import Avatar from '../../../shared/Avatar'
 import formatDate from '../../../../utils/formatDate'
 import AnimeCard from '../../../shared/AnimeCard'
@@ -23,7 +24,6 @@ const STATUS = [
   { value: 'dropped', label: 'Abandonado' },
 ];
 const ACTIVE = { anime: 'watching', manga: 'reading' };
-const KINDS = [{ value: 'anime', label: 'Anime' }, { value: 'manga', label: 'Manga' }];
 
 // Lista de manga del perfil, paginada en el servidor (el anime va por redux).
 const useMangaList = (active, status, page) => {
@@ -47,9 +47,7 @@ const useMangaList = (active, status, page) => {
 
 export const WatchlistPage = () => {
 
-  // Anime y manga comparten la pantalla: `?type=manga` abre la lista de manga.
-  const [params, setParams] = useSearchParams();
-  const kind = params.get('type') === 'manga' ? 'manga' : 'anime';
+  const [kind, setKind] = useKind();
 
   const [filter, setFilter] = React.useState('active');
   const status = filter === 'active' ? ACTIVE[kind] : filter;
@@ -75,7 +73,7 @@ export const WatchlistPage = () => {
   };
 
   const changeKind = (value) => {
-    setParams(value === 'manga' ? { type: 'manga' } : {}, { replace: true });
+    setKind(value);
     setPage(1);
   };
 
@@ -125,9 +123,7 @@ export const WatchlistPage = () => {
       </header>
 
       <PageHeader eyebrow="Tu biblioteca" title={t('Watchlist')}>
-        <div className="w-32">
-          <Select data={KINDS} value={kind} onChange={changeKind} />
-        </div>
+        <KindSelect value={kind} onChange={changeKind} />
         <Tabs items={STATUS} value={filter} onChange={changeStatus} />
       </PageHeader>
 

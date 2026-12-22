@@ -57,7 +57,7 @@ function App() {
           <Route path="/seasons/:year?/:season?" element={<User.Pages.Seasons />} />
           <Route path="/schedule" element={<User.Pages.Schedule />} />
           <Route path="/anime/:malId" element={<User.Pages.Anime />} />
-          <Route path="/manga" element={<User.Pages.MangaCatalog />} />
+          <Route path="/manga" element={<Navigate to="/catalog?kind=manga" replace />} />
           <Route path="/manga/:malId" element={<User.Pages.Manga />} />
           <Route path="/profile/:id?" element={<Navigate to="/watchlist" replace />} />
         </Route>
@@ -76,7 +76,7 @@ function App() {
           <Route path="/watchlist" element={<User.Pages.Watchlist />} />
           <Route path="/favorites" element={<User.Pages.Favorites />} />
           <Route path="/history" element={<User.Pages.History />} />
-          <Route path="/manga/library/:tab?" element={<User.Pages.MangaLibrary />} />
+          <Route path="/manga/library/:tab?" element={<Navigate to="/watchlist?kind=manga" replace />} />
           <Route path="/settings" element={<User.Pages.Settings />} />
           <Route path="/tv" element={<User.Pages.Link />} />
         </Route>

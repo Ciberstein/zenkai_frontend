@@ -26,7 +26,7 @@ export const AdultPage = () => {
 
   if (!ok) {
     return (
-      <AdultNotice title="Contenido para adultos" text="Esta sección incluye anime con contenido explícito. Continúa solo si eres mayor de edad.">
+      <AdultNotice title="Contenido para adultos" text="Esta sección incluye anime y manga con contenido explícito. Continúa solo si eres mayor de edad.">
         <Button onClick={confirm}>Soy mayor de 18</Button>
         <BackLink />
       </AdultNotice>

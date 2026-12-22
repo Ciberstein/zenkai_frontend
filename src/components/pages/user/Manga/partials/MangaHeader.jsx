@@ -86,7 +86,7 @@ const MangaHeader = ({ manga, auth, library, read, onTrack, onFavorite }) => {
               {manga.genres?.map((genre) => (
                 <li key={genre.id}>
                   <Link
-                    to={`/manga?genres=${genre.malId ?? ''}`}
+                    to={`/catalog?kind=manga&genres=${genre.malId ?? ''}`}
                     className="cut-xs relative block px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-fg/85 cut-ring [--ring-color:color-mix(in_oklab,var(--fg)_25%,transparent)] transition-colors hover:bg-accent hover:text-accent-fg hover:[--ring-color:var(--accent)]"
                   >
                     {genre.name}
