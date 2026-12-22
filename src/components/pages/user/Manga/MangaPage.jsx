@@ -63,7 +63,6 @@ export const MangaPage = () => {
       if (!current) return;
       const list = res.data ?? [];
       setChapters(list);
-      setLanguage(pickLanguage([...new Set(list.map((chapter) => chapter.language))]));
       setLoadingChapters(false);
     });
 
@@ -72,6 +71,11 @@ export const MangaPage = () => {
 
     return () => { current = false; };
   }, [malId, auth]);
+
+  // El idioma inicial se elige cuando ya se conocen los capitulos y la obra (de ella sale el idioma principal).
+  React.useEffect(() => {
+    if (manga && !loadingChapters) setLanguage(pickLanguage([...new Set(chapters.map((chapter) => chapter.language))], manga.defaultLanguage));
+  }, [manga, chapters, loadingChapters]);
 
   // Lo que ya tiene guardado este perfil: sin esto el boton siempre arranca en "Añadir a mi lista".
   React.useEffect(() => {
