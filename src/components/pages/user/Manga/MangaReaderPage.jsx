@@ -5,6 +5,7 @@ import { Context } from '../../../../context'
 import manga_service from '../../../../services/manga.services'
 import Icon from '../../../shared/Icon'
 import Loader from '../../../shared/Loader'
+import Select from '../../../material/Select'
 import ReaderGate from './partials/ReaderGate'
 import { DIRECTIONS, languageName, readPath, rememberLanguage } from '../../../../utils/manga.util'
 
@@ -137,7 +138,7 @@ export const MangaReaderPage = () => {
 
   React.useEffect(() => {
     const onKey = (event) => {
-      if (event.target.closest?.('input, select, textarea') && event.target.type !== 'range') return;
+      if (event.target.closest?.('input, select, textarea, [aria-haspopup], [role="listbox"]') && event.target.type !== 'range') return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
 
       const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -270,25 +271,23 @@ export const MangaReaderPage = () => {
         </div>
 
         {translations.length > 1 && (
-          <select
-            aria-label="Idioma"
-            value={chapter.language}
-            onChange={(event) => { rememberLanguage(event.target.value); navigate(readPath(malId, chapter.number, event.target.value)); }}
-            className="max-w-32 cursor-pointer h-10 border border-white/25 bg-black/60 px-2 text-xs"
-          >
-            {translations.map((item) => <option key={item.language} value={item.language}>{languageName(item.language, item.label)}</option>)}
-          </select>
+          <div data-chrome onClick={(event) => event.stopPropagation()}>
+            <Select
+              size="md" className="min-w-32 max-w-40 bg-black/60" value={chapter.language}
+              onChange={(value) => { rememberLanguage(value); navigate(readPath(malId, chapter.number, value)); }}
+              data={translations.map((item) => ({ value: item.language, label: languageName(item.language, item.label) }))}
+            />
+          </div>
         )}
 
         {sorted.length > 1 && (
-          <select
-            aria-label="Capítulo"
-            value={String(chapter.number)}
-            onChange={(event) => toChapter(event.target.value)}
-            className="hidden max-w-40 cursor-pointer h-10 border border-white/25 bg-black/60 px-2 text-xs sm:block"
-          >
-            {[...sorted].reverse().map((item) => <option key={item.id} value={String(item.number)}>Capítulo {Number(item.number)}</option>)}
-          </select>
+          <div data-chrome className="hidden sm:block" onClick={(event) => event.stopPropagation()}>
+            <Select
+              size="md" className="min-w-40 bg-black/60" value={String(chapter.number)}
+              onChange={(value) => toChapter(value)}
+              data={[...sorted].reverse().map((item) => ({ value: String(item.number), label: `Capítulo ${Number(item.number)}` }))}
+            />
+          </div>
         )}
 
         <button type="button" aria-label="Ajustes del lector" aria-expanded={panel} onClick={() => setPanel((prev) => !prev)} className="grid size-10 shrink-0 cursor-pointer place-items-center transition-colors hover:bg-white/15">

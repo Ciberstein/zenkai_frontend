@@ -1,18 +1,11 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { API_ROUTES } from '../../../../api/routes'
-import api from '../../../../api/axios'
-import { Button, Dialog, Input, Select, Switch } from '../../../material'
-import NoData from '../../../shared/NoData'
-import useDebounce from '../../../../../hooks/useDebounce'
+import { API_ROUTES } from '../../../../../api/routes'
+import api from '../../../../../api/axios'
+import { Button, Dialog, Input, Select, Switch } from '../../../../material'
+import NoData from '../../../../shared/NoData'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const FILTERS = [
-  { value: '', label: 'Todo el catálogo' },
-  { value: 'loaded', label: 'Con capítulos' },
-  { value: 'hidden', label: 'Ocultos' },
-];
 
 const DIRECTIONS = [
   { value: 'rtl', label: 'Derecha → izquierda' },
@@ -68,34 +61,24 @@ const ImportDialog = ({ open, onClose, onDone }) => {
   )
 }
 
-// ─── MangaPage ────────────────────────────────────────────────────────────────
+// ─── MangaTable ───────────────────────────────────────────────────────────────
 
-// Catalogo de manga del panel (moderador y administrador): ocultar, sentido de lectura y acceso a los capitulos.
-export const MangaPage = () => {
+// Tabla del manga dentro del catalogo del panel: ocultar, sentido de lectura y acceso a los capitulos.
+// `query` ya viene con debounce; el dialogo de importar lo abre el boton "+ Importar" de la pagina.
+export const MangaTable = ({ query, open, onClose }) => {
 
-  const [query, setQuery] = React.useState('');
-  const debounced = useDebounce(query);
-  const [filter, setFilter] = React.useState('');
   const [page, setPage] = React.useState(1);
-  const [open, setOpen] = React.useState(false);
 
   const [data, setData] = React.useState(null);
   const [error, setError] = React.useState(null);
 
-  React.useEffect(() => { setPage(1); }, [debounced, filter]);
+  React.useEffect(() => { setPage(1); }, [query]);
 
   const load = React.useCallback(() => {
-    const params = {
-      q: debounced || undefined,
-      loaded: filter === 'loaded' ? 1 : undefined,
-      visible: filter === 'hidden' ? 0 : undefined,
-      page,
-    };
-
-    return api.get(BASE, { params })
+    return api.get(BASE, { params: { q: query || undefined, page } })
       .then((res) => { setData(res.data); setError(null); })
       .catch((err) => setError(err.response?.data?.message ?? err.message));
-  }, [debounced, filter, page]);
+  }, [query, page]);
 
   React.useEffect(() => { load(); }, [load]);
 
@@ -107,20 +90,7 @@ export const MangaPage = () => {
   const pages = data?.pagination?.pages ?? 1;
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="text-4xl">Manga</h1>
-          {data && <span className="font-mono text-xs uppercase tracking-wider text-muted tnum">{data.pagination.total.toLocaleString('es')} en total</span>}
-        </div>
-        <Button size="sm" onClick={() => setOpen(true)}>+ Importar</Button>
-      </header>
-
-      <div className="flex flex-wrap items-end gap-3">
-        <Input name="q" placeholder="Buscar por título" value={query} onChange={(event) => setQuery(event.target.value)} className="w-full sm:max-w-xs" />
-        <Select value={filter} onChange={setFilter} data={FILTERS} className="min-w-44" />
-      </div>
-
+    <>
       {error && <p className="text-sm text-red-400">{error}</p>}
       {!data && !error && <p className="text-sm text-muted">Cargando…</p>}
 
@@ -173,10 +143,10 @@ export const MangaPage = () => {
           </nav>
         </>
       ) : (
-        <NoData message={filter || debounced ? 'Sin resultados' : 'Todavía no hay manga: importa uno o espera a la sincronización diaria'} />
+        <NoData message={query ? 'Sin resultados' : 'Todavía no hay manga: importa uno o espera a la sincronización diaria'} />
       ))}
 
-      <ImportDialog open={open} onClose={() => setOpen(false)} onDone={load} />
-    </div>
+      <ImportDialog open={open} onClose={onClose} onDone={load} />
+    </>
   )
 }
