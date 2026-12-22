@@ -41,43 +41,6 @@ const usePaged = (fetcher, deps) => {
   return { ...state, page, setPage, reload };
 };
 
-// ─── Mi lista ─────────────────────────────────────────────────────────────────
-
-const ListTab = () => {
-
-  const [status, setStatus] = React.useState('reading');
-  const list = usePaged((page) => manga_service.list({ status, page }), [status]);
-  const top = React.useRef(null);
-
-  const remove = async (entry) => {
-    await manga_service.untrack(entry.manga.malId);
-    list.reload(list.data.length === 1);
-  };
-
-  return (
-    <div ref={top} className="flex scroll-mt-[calc(var(--nav-h)+1rem)] flex-col gap-8">
-      <PageHeader eyebrow="Tu biblioteca de manga" title="Mi lista">
-        <Tabs items={LIST_STATUS} value={status} onChange={setStatus} />
-      </PageHeader>
-
-      {list.loading && !list.data.length ? <PosterGridSkeleton count={6} /> : list.data.length ? (
-        <div className={GRID}>
-          {list.data.map((entry) => (
-            <div key={entry.id} className="flex flex-col gap-2">
-              <MangaCard manga={entry.manga} />
-              <button type="button" onClick={() => remove(entry)} className="cursor-pointer self-start px-0.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:text-red-400">
-                Quitar de mi lista
-              </button>
-            </div>
-          ))}
-        </div>
-      ) : <NoData message="Todavía no hay obras en esta lista" />}
-
-      <Pager page={list.page} pages={list.pagination?.pages ?? 1} onChange={list.setPage} anchor={top} />
-    </div>
-  )
-}
-
 // ─── Favoritos ────────────────────────────────────────────────────────────────
 
 const FavoritesTab = () => {
@@ -178,14 +141,14 @@ const HistoryTab = () => {
 
 // ─── MangaLibraryPage ─────────────────────────────────────────────────────────
 
-const TABS = { list: ListTab, favorites: FavoritesTab, history: HistoryTab };
+const TABS = { favorites: FavoritesTab, history: HistoryTab };
 
 export const MangaLibraryPage = () => {
 
   const { tab } = useParams();
   const Tab = TABS[tab];
 
-  if (!Tab) return <Navigate to="/manga/library/list" replace />;
+  if (!Tab) return <Navigate to="/manga/library/favorites" replace />;
 
   return (
     <div className="flex flex-col gap-8">

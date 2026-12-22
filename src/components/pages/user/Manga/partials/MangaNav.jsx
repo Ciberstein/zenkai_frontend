@@ -11,7 +11,7 @@ const MangaNav = () => {
   const items = [
     { to: '/manga', label: 'Catálogo', end: true },
     ...(auth ? [
-      { to: '/manga/library/list', label: 'Mi lista' },
+      { to: '/watchlist?type=manga', label: 'Mi lista', end: true },
       { to: '/manga/library/favorites', label: 'Favoritos' },
       { to: '/manga/library/history', label: 'Historial' },
     ] : []),
