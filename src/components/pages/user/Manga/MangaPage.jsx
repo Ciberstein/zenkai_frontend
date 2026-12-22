@@ -105,7 +105,7 @@ export const MangaPage = () => {
   };
 
   // Una obra que el servidor niega (+18 sin rol, perfil infantil) o que no existe: se vuelve al catalogo sin mas.
-  if (blocked) return <Navigate to="/manga" replace />;
+  if (blocked) return <Navigate to="/catalog?kind=manga" replace />;
   if (!manga) return null;
 
   const languages = [...new Map(chapters.map((chapter) => [chapter.language, { code: chapter.language, label: chapter.languageLabel }])).values()].sort((a, b) => a.code.localeCompare(b.code));

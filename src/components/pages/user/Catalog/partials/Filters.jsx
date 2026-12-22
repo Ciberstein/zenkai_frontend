@@ -6,6 +6,12 @@ import { Select } from '../../../../material'
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TYPES = ['TV', 'Movie', 'OVA', 'Special', 'ONA'];
+const MANGA_TYPES = ['Manga', 'Manhwa', 'Manhua', 'Novel', 'One-shot', 'Doujinshi'];
+const MANGA_STATUS = [
+  { value: 'Publishing', label: 'En publicación' },
+  { value: 'Finished', label: 'Finalizado' },
+  { value: 'On Hiatus', label: 'En pausa' },
+];
 const STATUS = [
   { value: 'Currently Airing', label: 'En emisión' },
   { value: 'Finished Airing', label: 'Finalizado' },
@@ -21,9 +27,11 @@ const ORDER = [
 
 // ─── Filters ──────────────────────────────────────────────────────────────────
 
-const Filters = ({ value, onChange }) => {
+const Filters = ({ value, onChange, kind = 'anime', genres: own }) => {
 
-  const genres = useSelector(state => state.genres);
+  const animeGenres = useSelector(state => state.genres);
+  const genres = own ?? animeGenres;
+  const manga = kind === 'manga';
   const { t } = useTranslation();
 
   const set = (key) => (next) => onChange({ ...value, [key]: next, page: 1 });
@@ -48,7 +56,7 @@ const Filters = ({ value, onChange }) => {
         value={value.type ?? ''}
         onChange={set('type')}
         placeholder="Todos"
-        data={[{ value: '', label: 'Todos' }, ...TYPES.map((type) => ({ value: type, label: type }))]}
+        data={[{ value: '', label: 'Todos' }, ...(manga ? MANGA_TYPES : TYPES).map((type) => ({ value: type, label: type }))]}
       />
 
       <Select
@@ -57,7 +65,7 @@ const Filters = ({ value, onChange }) => {
         value={value.status ?? ''}
         onChange={set('status')}
         placeholder="Todos"
-        data={[{ value: '', label: 'Todos' }, ...STATUS]}
+        data={[{ value: '', label: 'Todos' }, ...(manga ? MANGA_STATUS : STATUS)]}
       />
 
       <Select
@@ -65,7 +73,7 @@ const Filters = ({ value, onChange }) => {
         label="Orden"
         value={value.order_by ?? 'popularity'}
         onChange={set('order_by')}
-        data={ORDER}
+        data={manga ? [...ORDER.slice(0, 1), { value: 'updated', label: 'Actualizados' }, ...ORDER.slice(1)] : ORDER}
       />
     </div>
   )

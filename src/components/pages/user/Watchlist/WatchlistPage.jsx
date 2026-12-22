@@ -3,20 +3,54 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import library_service from '../../../../services/library.services'
+import manga_service from '../../../../services/manga.services'
 import { watchlistThunk, removeFromWatchlist } from '../../../../store/slices/watchlist.slice'
 import { Tabs, Tag, PosterGridSkeleton } from '../../../material'
+import KindSelect, { useKind } from '../../../shared/KindSelect'
 import Avatar from '../../../shared/Avatar'
 import formatDate from '../../../../utils/formatDate'
 import AnimeCard from '../../../shared/AnimeCard'
+import MangaCard from '../../../shared/MangaCard'
 import NoData from '../../../shared/NoData'
 import PageHeader from '../../../shared/PageHeader'
 import Pager from '../../../shared/Pager'
 
-const STATUS = ['watching', 'planned', 'completed', 'on_hold', 'dropped'];
+// Mismas opciones para anime y manga; solo cambia el valor que guarda cada uno para "en curso" (viendo / leyendo).
+const STATUS = [
+  { value: 'active', label: 'En curso' },
+  { value: 'planned', label: 'Planeado' },
+  { value: 'completed', label: 'Completado' },
+  { value: 'on_hold', label: 'En pausa' },
+  { value: 'dropped', label: 'Abandonado' },
+];
+const ACTIVE = { anime: 'watching', manga: 'reading' };
+
+// Lista de manga del perfil, paginada en el servidor (el anime va por redux).
+const useMangaList = (active, status, page) => {
+  const [state, setState] = React.useState({ data: [], pagination: null, loading: true });
+  const [tick, setTick] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!active) return undefined;
+    let current = true;
+    setState((prev) => ({ ...prev, loading: true }));
+
+    manga_service.list({ status, page }).then((res) => {
+      if (current) setState({ data: res.data?.data ?? [], pagination: res.data?.pagination ?? null, loading: false });
+    });
+
+    return () => { current = false; };
+  }, [active, status, page, tick]);
+
+  return { ...state, reload: () => setTick((n) => n + 1) };
+};
 
 export const WatchlistPage = () => {
 
-  const [status, setStatus] = React.useState('watching');
+  const [kind, setKind] = useKind();
+
+  const [filter, setFilter] = React.useState('active');
+  const status = filter === 'active' ? ACTIVE[kind] : filter;
   const [page, setPage] = React.useState(1);
   const top = React.useRef(null);
   const dispatch = useDispatch();
@@ -26,14 +60,27 @@ export const WatchlistPage = () => {
   const watchlist = useSelector(state => state.watchlist);
   const loader = useSelector(state => state.loader);
 
+  const manga = useMangaList(kind === 'manga', status, page);
+
   React.useEffect(() => {
-    dispatch(watchlistThunk({ status, page }));
-  }, [status, page]);
+    if (kind === 'anime') dispatch(watchlistThunk({ status, page }));
+  }, [kind, status, page]);
 
   // Otro estado empieza en la primera pagina (en el mismo render, para no pedir dos veces).
   const changeStatus = (value) => {
-    setStatus(value);
+    setFilter(value);
     setPage(1);
+  };
+
+  const changeKind = (value) => {
+    setKind(value);
+    setPage(1);
+  };
+
+  const onRemoveManga = async (entry) => {
+    await manga_service.untrack(entry.manga.malId);
+    if (manga.data.length === 1 && page > 1) setPage(page - 1);
+    else manga.reload();
   };
 
   const onRemove = async (anime) => {
@@ -45,7 +92,6 @@ export const WatchlistPage = () => {
     else dispatch(watchlistThunk({ status, page }));
   };
 
-  const items = STATUS.map((value) => ({ value, label: t(value) }));
 
   return (
     <div ref={top} className="flex scroll-mt-[calc(var(--nav-h)+1rem)] flex-col gap-8">
@@ -77,10 +123,28 @@ export const WatchlistPage = () => {
       </header>
 
       <PageHeader eyebrow="Tu biblioteca" title={t('Watchlist')}>
-        <Tabs items={items} value={status} onChange={changeStatus} />
+        <KindSelect value={kind} onChange={changeKind} />
+        <Tabs items={STATUS} value={filter} onChange={changeStatus} />
       </PageHeader>
 
-      {!loader ? <PosterGridSkeleton count={6} /> : watchlist.data.length ? (
+      {kind === 'manga' ? (
+        manga.loading && !manga.data.length ? <PosterGridSkeleton count={6} /> : manga.data.length ? (
+          <div className="stagger grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {manga.data.map((entry) => (
+              <div key={entry.id} className="flex flex-col gap-2">
+                <MangaCard manga={entry.manga} />
+                <button
+                  type="button"
+                  onClick={() => onRemoveManga(entry)}
+                  className="cursor-pointer self-start px-0.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:text-red-400"
+                >
+                  Quitar de mi lista
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : <NoData message="Todavía no hay obras en esta lista" />
+      ) : !loader ? <PosterGridSkeleton count={6} /> : watchlist.data.length ? (
         <div className="stagger grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {watchlist.data.map((entry) => (
             <div key={entry.id} className="flex flex-col gap-2">
@@ -99,7 +163,7 @@ export const WatchlistPage = () => {
         <NoData message="Todavía no hay títulos en esta lista" />
       )}
 
-      <Pager page={page} pages={watchlist.pagination?.pages ?? 1} onChange={setPage} anchor={top} />
+      <Pager page={page} pages={(kind === 'manga' ? manga.pagination : watchlist.pagination)?.pages ?? 1} onChange={setPage} anchor={top} />
     </div>
   )
 }
