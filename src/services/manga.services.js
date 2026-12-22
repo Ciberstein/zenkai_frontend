@@ -24,7 +24,7 @@ const search = (params) => wrap(api.get(PUBLIC, { params }));
 const genres = () => wrap(api.get(`${PUBLIC}/genres`));
 const detail = (malId) => wrap(api.get(`${PUBLIC}/${malId}`));
 const chapters = (malId) => wrap(api.get(`${PUBLIC}/${malId}/chapters`));
-const chapter = (malId, number) => wrap(api.get(`${PUBLIC}/${malId}/chapters/${number}`));
+const chapter = (malId, number, language) => wrap(api.get(`${PUBLIC}/${malId}/chapters/${number}`, { params: language ? { language } : undefined }));
 const recommendations = (malId) => wrap(api.get(`${PUBLIC}/${malId}/recommendations`));
 const related = (malId) => wrap(api.get(`${PUBLIC}/${malId}/related`));
 const comments = (malId) => wrap(api.get(`${PUBLIC}/${malId}/comments`));

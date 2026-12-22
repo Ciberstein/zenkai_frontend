@@ -8,7 +8,7 @@ import NoData from '../../../shared/NoData'
 import PageHeader from '../../../shared/PageHeader'
 import Pager from '../../../shared/Pager'
 import formatDate from '../../../../utils/formatDate'
-import { image, LIST_STATUS, title } from '../../../../utils/manga.util'
+import { image, LIST_STATUS, title, readPath } from '../../../../utils/manga.util'
 import MangaNav from './partials/MangaNav'
 
 const GRID = 'stagger grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
@@ -143,7 +143,7 @@ const HistoryTab = () => {
             return (
               <li key={entry.id} className="flex items-center gap-2">
                 <Link
-                  to={`/manga/${entry.manga.malId}/read/${entry.chapter.number}`}
+                  to={readPath(entry.manga.malId, entry.chapter.number, entry.chapter.language)}
                   className="flex min-w-0 flex-1 items-center gap-4 border border-line bg-surface/60 p-3 transition-[background-color] duration-200 hover:bg-surface-2/70"
                 >
                   <LazyImage src={image(entry.manga)} className="h-20 w-14 shrink-0 bg-surface-2 object-cover" />

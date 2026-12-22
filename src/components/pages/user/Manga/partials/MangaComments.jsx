@@ -6,7 +6,7 @@ import formatDate from '../../../../../utils/formatDate'
 import Avatar from '../../../../shared/Avatar'
 
 // Comentarios de la obra, con el capitulo al que se refieren (opcional). Lo escribe el perfil activo.
-const MangaComments = ({ malId, auth, chapters = [] }) => {
+const MangaComments = ({ malId, auth, chapters = [], all = chapters }) => {
 
   const account = useSelector(state => state.account);
 
@@ -24,7 +24,7 @@ const MangaComments = ({ malId, auth, chapters = [] }) => {
     return () => { current = false; };
   }, [malId]);
 
-  const numberOf = React.useMemo(() => new Map(chapters.map((chapter) => [chapter.id, chapter.number])), [chapters]);
+  const numberOf = React.useMemo(() => new Map(all.map((chapter) => [chapter.id, chapter.number])), [all]);
 
   const onSubmit = async (event) => {
     event.preventDefault();
