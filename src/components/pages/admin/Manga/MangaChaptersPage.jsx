@@ -91,7 +91,7 @@ export const MangaChaptersPage = () => {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <Link to="/admin/manga" className="text-[11px] font-bold uppercase tracking-widest text-muted hover:text-fg">← Manga</Link>
+        <Link to="/admin/catalog?kind=manga" className="text-[11px] font-bold uppercase tracking-widest text-muted hover:text-fg">← Catálogo</Link>
         <h1 className="text-3xl md:text-4xl">{manga?.title ?? 'Capítulos'}</h1>
         {manga && !manga.visible && <p className="text-sm text-red-400">Este manga está oculto: nadie lo ve en la web.</p>}
       </header>

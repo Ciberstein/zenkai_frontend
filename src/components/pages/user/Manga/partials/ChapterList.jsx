@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import Icon from '../../../../shared/Icon'
 import Pager from '../../../../shared/Pager'
+import Select from '../../../../material/Select'
 import { untilDate, languageName, readPath } from '../../../../../utils/manga.util'
 
 const PER_PAGE = 30;
@@ -94,13 +95,11 @@ const ChapterList = ({ malId, chapters = [], loading = false, languages = [], la
         {languages.length > 1 && (
           <label className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
             Idioma
-            <select
-              value={language ?? ''}
-              onChange={(event) => { onLanguage(event.target.value); setPage(1); }}
-              className="cursor-pointer border border-line bg-surface px-2 py-1.5 text-xs normal-case tracking-normal text-fg"
-            >
-              {languages.map((item) => <option key={item.code} value={item.code}>{languageName(item.code, item.label)}</option>)}
-            </select>
+            <Select
+              size="sm" className="min-w-32 normal-case tracking-normal" value={language ?? ''}
+              onChange={(value) => { onLanguage(value); setPage(1); }}
+              data={languages.map((item) => ({ value: item.code, label: languageName(item.code, item.label) }))}
+            />
           </label>
         )}
 

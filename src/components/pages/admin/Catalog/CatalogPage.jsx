@@ -7,12 +7,15 @@ import api from '../../../../api/axios'
 import { Button, Input, Switch } from '../../../material'
 import useDebounce from '../../../../../hooks/useDebounce'
 import NoData from '../../../shared/NoData'
+import KindSelect, { useKind } from '../../../shared/KindSelect'
 import SyncDialog from './partials/SyncDialog'
+import { MangaTable } from './partials/MangaTable'
 
 export const CatalogPage = () => {
 
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
+  const [kind, setKind] = useKind();
 
   const debounced = useDebounce(query);
   const dispatch = useDispatch();
@@ -20,8 +23,8 @@ export const CatalogPage = () => {
   const anime = useSelector(state => state.adminAnime);
 
   React.useEffect(() => {
-    dispatch(adminAnimeThunk({ q: debounced }));
-  }, [debounced]);
+    if (kind === 'anime') dispatch(adminAnimeThunk({ q: debounced }));
+  }, [debounced, kind]);
 
   const toggle = async (row, field) => {
     await api.patch(`${API_ROUTES.ADMIN}/anime/${row.id}`, { [field]: !row[field] });
@@ -35,15 +38,20 @@ export const CatalogPage = () => {
         <Button size="sm" onClick={() => setOpen(true)}>+ Importar</Button>
       </header>
 
-      <Input
-        name="q"
-        placeholder="Buscar en el catálogo"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        className="max-w-xs"
-      />
+      <div className="flex flex-wrap items-end gap-3">
+        <Input
+          name="q"
+          placeholder="Buscar en el catálogo"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="w-full sm:max-w-xs"
+        />
+        <KindSelect value={kind} onChange={setKind} />
+      </div>
 
-      {anime.data.length ? (
+      {kind === 'manga' ? (
+        <MangaTable query={debounced} open={open} onClose={() => setOpen(false)} />
+      ) : anime.data.length ? (
         <div className="overflow-x-auto border border-line">
           <table className="w-full min-w-170 border-collapse text-left text-sm">
             <thead>
@@ -92,7 +100,7 @@ export const CatalogPage = () => {
         <NoData message="Todavía no importaste ningún título" />
       )}
 
-      <SyncDialog open={open} onClose={() => setOpen(false)} />
+      {kind === 'anime' && <SyncDialog open={open} onClose={() => setOpen(false)} />}
     </div>
   )
 }

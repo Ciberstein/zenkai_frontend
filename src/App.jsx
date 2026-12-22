@@ -86,7 +86,7 @@ function App() {
           <Route index element={<Admin.Pages.Home />} />
           <Route path="/admin/catalog" element={<Admin.Pages.Catalog />} />
           <Route path="/admin/catalog/:id" element={<Admin.Pages.Episodes />} />
-          <Route path="/admin/manga" element={<Admin.Pages.Manga />} />
+          <Route path="/admin/manga" element={<Navigate to="/admin/catalog?kind=manga" replace />} />
           <Route path="/admin/manga/:id" element={<Admin.Pages.MangaChapters />} />
           <Route path="/admin/comments" element={<Admin.Pages.Comments />} />
 
