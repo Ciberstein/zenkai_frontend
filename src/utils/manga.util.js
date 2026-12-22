@@ -53,10 +53,11 @@ export const languageName = (code, label) => {
 export const storedLanguage = () => { try { return localStorage.getItem(LANGUAGE_KEY); } catch { return null; } };
 export const rememberLanguage = (code) => { try { localStorage.setItem(LANGUAGE_KEY, code); } catch { /* sin almacenamiento */ } };
 
-// Idioma con el que se abre una obra: el recordado si existe, si no español, si no el primero que haya.
-export const pickLanguage = (languages) => {
+// Idioma con el que se abre una obra: el recordado si existe, si no el principal de la obra, si no español, si no el primero que haya.
+export const pickLanguage = (languages, preferred = null) => {
   const saved = storedLanguage();
   if (saved && languages.includes(saved)) return saved;
+  if (preferred && languages.includes(preferred)) return preferred;
   return languages.includes(DEFAULT_LANGUAGE) ? DEFAULT_LANGUAGE : (languages[0] ?? DEFAULT_LANGUAGE);
 };
 

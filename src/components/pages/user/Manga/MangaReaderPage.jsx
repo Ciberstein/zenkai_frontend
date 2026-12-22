@@ -274,7 +274,7 @@ export const MangaReaderPage = () => {
             aria-label="Idioma"
             value={chapter.language}
             onChange={(event) => { rememberLanguage(event.target.value); navigate(readPath(malId, chapter.number, event.target.value)); }}
-            className="max-w-32 cursor-pointer border border-white/25 bg-black/60 px-2 py-1.5 text-xs"
+            className="max-w-32 cursor-pointer h-10 border border-white/25 bg-black/60 px-2 text-xs"
           >
             {translations.map((item) => <option key={item.language} value={item.language}>{languageName(item.language, item.label)}</option>)}
           </select>
@@ -285,7 +285,7 @@ export const MangaReaderPage = () => {
             aria-label="Capítulo"
             value={String(chapter.number)}
             onChange={(event) => toChapter(event.target.value)}
-            className="hidden max-w-40 cursor-pointer border border-white/25 bg-black/60 px-2 py-1.5 text-xs sm:block"
+            className="hidden max-w-40 cursor-pointer h-10 border border-white/25 bg-black/60 px-2 text-xs sm:block"
           >
             {[...sorted].reverse().map((item) => <option key={item.id} value={String(item.number)}>Capítulo {Number(item.number)}</option>)}
           </select>
