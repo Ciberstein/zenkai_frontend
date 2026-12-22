@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import { Button, Select } from '../../../../material'
 import Icon from '../../../../shared/Icon'
-import { image, LIST_STATUS, STATUS_LABEL, title } from '../../../../../utils/manga.util'
+import { image, LIST_STATUS, STATUS_LABEL, title, readPath } from '../../../../../utils/manga.util'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -101,7 +101,7 @@ const MangaHeader = ({ manga, auth, library, read, onStatus, onFavorite, onScore
             {read ? (
               <Button
                 as={Link}
-                to={`/manga/${manga.mal_id}/read/${read.number}`}
+                to={readPath(manga.mal_id, read.number, read.language)}
                 size="xl"
                 color="accent"
                 className="max-sm:w-full"

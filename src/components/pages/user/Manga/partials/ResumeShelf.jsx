@@ -3,6 +3,7 @@ import { Context } from '../../../../../context'
 import manga_service from '../../../../../services/manga.services'
 import Rail from '../../../../shared/Rail'
 import MangaCard from '../../../../shared/MangaCard'
+import { readPath } from '../../../../../utils/manga.util'
 
 // "Continuar leyendo": el capitulo sin terminar mas reciente de cada obra, en la pagina que se dejo.
 const ResumeShelf = () => {
@@ -27,7 +28,7 @@ const ResumeShelf = () => {
       render={(entry) => (
         <MangaCard
           manga={entry.manga}
-          to={`/manga/${entry.manga.malId}/read/${entry.chapter.number}`}
+          to={readPath(entry.manga.malId, entry.chapter.number, entry.chapter.language)}
           subtitle={`Cap. ${Number(entry.chapter.number)} · pág. ${entry.page}${entry.pages ? `/${entry.pages}` : ''}`}
           progress={entry.pages ? Math.round((entry.page / entry.pages) * 100) : 0}
         />

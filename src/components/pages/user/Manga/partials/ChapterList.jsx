@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import Icon from '../../../../shared/Icon'
 import Pager from '../../../../shared/Pager'
-import { untilDate } from '../../../../../utils/manga.util'
+import { untilDate, languageName, readPath } from '../../../../../utils/manga.util'
 
 const PER_PAGE = 30;
 
@@ -63,7 +63,7 @@ const ChapterRow = ({ malId, chapter }) => {
     <li>
       {chapter.early
         ? <div className={clsx(classes, 'opacity-70')}>{body}</div>
-        : <Link to={`/manga/${malId}/read/${chapter.number}`} className={clsx(classes, 'hover:bg-surface-2/70')}>{body}</Link>}
+        : <Link to={readPath(malId, chapter.number, chapter.language)} className={clsx(classes, 'hover:bg-surface-2/70')}>{body}</Link>}
     </li>
   )
 }
@@ -71,7 +71,7 @@ const ChapterRow = ({ malId, chapter }) => {
 // ─── ChapterList ──────────────────────────────────────────────────────────────
 
 // Lista completa (llega de una sola peticion, con los campos justos) paginada en el cliente.
-const ChapterList = ({ malId, chapters = [], loading = false }) => {
+const ChapterList = ({ malId, chapters = [], loading = false, languages = [], language = null, onLanguage = () => {} }) => {
 
   const [sort, setSort] = React.useState('desc');
   const [page, setPage] = React.useState(1);
@@ -90,6 +90,19 @@ const ChapterList = ({ malId, chapters = [], loading = false }) => {
           Capítulos
           {chapters.length > 0 && <span className="text-sm font-medium text-muted tnum">{chapters.length}</span>}
         </h2>
+
+        {languages.length > 1 && (
+          <label className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+            Idioma
+            <select
+              value={language ?? ''}
+              onChange={(event) => { onLanguage(event.target.value); setPage(1); }}
+              className="cursor-pointer border border-line bg-surface px-2 py-1.5 text-xs normal-case tracking-normal text-fg"
+            >
+              {languages.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
+            </select>
+          </label>
+        )}
 
         {chapters.length > 1 && (
           <button

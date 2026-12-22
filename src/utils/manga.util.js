@@ -35,5 +35,37 @@ export const limitReset = () => {
   return next.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
 };
 
+// ─── Idiomas ─────────────────────────────────────────────────────────────────
+// Cada capitulo existe por idioma; el lector elige uno y se recuerda para la proxima vez.
+
+export const DEFAULT_LANGUAGE = 'es';
+const LANGUAGE_KEY = 'zk_manga_language';
+
+export const languageName = (code) => {
+  try {
+    const name = new Intl.DisplayNames(['es'], { type: 'language' }).of(code);
+    return name ? name.charAt(0).toUpperCase() + name.slice(1) : code;
+  } catch { return code; }
+};
+
+export const storedLanguage = () => { try { return localStorage.getItem(LANGUAGE_KEY); } catch { return null; } };
+export const rememberLanguage = (code) => { try { localStorage.setItem(LANGUAGE_KEY, code); } catch { /* sin almacenamiento */ } };
+
+// Idioma con el que se abre una obra: el recordado si existe, si no español, si no el primero que haya.
+export const pickLanguage = (languages) => {
+  const saved = storedLanguage();
+  if (saved && languages.includes(saved)) return saved;
+  return languages.includes(DEFAULT_LANGUAGE) ? DEFAULT_LANGUAGE : (languages[0] ?? DEFAULT_LANGUAGE);
+};
+
+// Direccion del lector de un capitulo en un idioma ('?lang=' vacio = el que elija el servidor).
+export const readPath = (malId, number, language, page) => {
+  const query = new URLSearchParams();
+  if (language) query.set('lang', language);
+  if (page) query.set('page', page);
+  const text = query.toString();
+  return `/manga/${malId}/read/${number}${text ? `?${text}` : ''}`;
+};
+
 export const untilDate = (value) =>
   value ? new Date(value).toLocaleDateString('es', { day: 'numeric', month: 'long' }) : null;

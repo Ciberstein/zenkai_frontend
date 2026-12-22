@@ -6,7 +6,7 @@ import manga_service from '../../../../services/manga.services'
 import Icon from '../../../shared/Icon'
 import Loader from '../../../shared/Loader'
 import ReaderGate from './partials/ReaderGate'
-import { DIRECTIONS } from '../../../../utils/manga.util'
+import { DIRECTIONS, languageName, readPath, rememberLanguage } from '../../../../utils/manga.util'
 
 // ─── Preferencias ─────────────────────────────────────────────────────────────
 
@@ -25,6 +25,7 @@ export const MangaReaderPage = () => {
 
   const { malId, number } = useParams();
   const [search] = useSearchParams();
+  const lang = search.get('lang');   // idioma pedido en la direccion; sin el, el servidor elige
   const navigate = useNavigate();
   const { auth } = React.useContext(Context.Auth);
 
@@ -52,7 +53,7 @@ export const MangaReaderPage = () => {
     setEnded(false);
     setIndex(0);
 
-    manga_service.chapter(malId, number).then((res) => {
+    manga_service.chapter(malId, number, lang).then((res) => {
       if (!current) return;
 
       if (res.error) {
@@ -75,7 +76,7 @@ export const MangaReaderPage = () => {
     });
 
     return () => { current = false; };
-  }, [malId, number, auth]);
+  }, [malId, number, lang, auth]);
 
   React.useEffect(() => {
     let current = true;
@@ -97,8 +98,8 @@ export const MangaReaderPage = () => {
 
   const toChapter = React.useCallback((target, last = false) => {
     if (target === null || target === undefined) return;
-    navigate(`/manga/${malId}/read/${target}${last ? '?page=last' : ''}`);
-  }, [malId, navigate]);
+    navigate(readPath(malId, target, chapter?.language ?? lang, last ? 'last' : null));
+  }, [malId, navigate, chapter?.language, lang]);
 
   const next = React.useCallback(() => {
     if (!pages.length) return;
@@ -126,11 +127,11 @@ export const MangaReaderPage = () => {
     if (!auth || !pages.length || gate) return;
 
     const timer = setTimeout(() => {
-      manga_service.progress({ malId: Number(malId), number: Number(number), page: index + 1, pages: pages.length });
+      manga_service.progress({ malId: Number(malId), number: Number(number), language: chapter?.language, page: index + 1, pages: pages.length });
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [index, pages.length, auth, gate, malId, number]);
+  }, [index, pages.length, auth, gate, malId, number, chapter?.language]);
 
   // ─── Teclado, pantalla completa y barras ────────────────────────────────────
 
@@ -228,7 +229,8 @@ export const MangaReaderPage = () => {
 
   const page = pages[index];
   const total = pages.length;
-  const sorted = chapters.filter((item) => !item.early);
+  const sorted = chapters.filter((item) => !item.early && item.language === chapter.language);
+  const translations = chapter.translations ?? [];
 
   return (
     <div
@@ -266,6 +268,17 @@ export const MangaReaderPage = () => {
           <p className="truncate text-sm font-semibold">{title}</p>
           <p className="truncate font-mono text-[11px] uppercase tracking-wider text-white/70">{label}{chapter.title ? ` · ${chapter.title}` : ''}</p>
         </div>
+
+        {translations.length > 1 && (
+          <select
+            aria-label="Idioma"
+            value={chapter.language}
+            onChange={(event) => { rememberLanguage(event.target.value); navigate(readPath(malId, chapter.number, event.target.value)); }}
+            className="max-w-32 cursor-pointer border border-white/25 bg-black/60 px-2 py-1.5 text-xs"
+          >
+            {translations.map((code) => <option key={code} value={code}>{languageName(code)}</option>)}
+          </select>
+        )}
 
         {sorted.length > 1 && (
           <select
