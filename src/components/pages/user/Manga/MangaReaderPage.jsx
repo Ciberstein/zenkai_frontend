@@ -13,9 +13,20 @@ import { DIRECTIONS, languageName, readPath, rememberLanguage } from '../../../.
 
 const STORAGE = 'zk_manga_reader';
 
-// `direction`: 'auto' (el de la obra) | 'rtl' | 'ltr'; `fit`: 'height' (pagina entera) | 'width' (a lo ancho, con scroll).
+// `direction`: 'ltr' (por defecto) | 'rtl'; `fit`: 'height' (pagina entera) | 'width' (a lo ancho, con scroll);
+// `auto`: segundos que tarda la lectura automatica en pasar de pagina.
+const DEFAULTS = { direction: 'ltr', fit: 'height', auto: 8 };
+const AUTO_MIN = 2;
+const AUTO_MAX = 30;
+
 const load = () => {
-  try { return { direction: 'auto', fit: 'height', ...JSON.parse(localStorage.getItem(STORAGE)) }; } catch { return { direction: 'auto', fit: 'height' }; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE));
+    const auto = Number(saved?.auto);
+    // 'auto' (el sentido de la obra) era el valor por defecto de antes y ya no existe: cualquier otro valor pasa a 'ltr'.
+    const direction = saved?.direction === 'rtl' || saved?.direction === 'ltr' ? saved.direction : DEFAULTS.direction;
+    return { ...DEFAULTS, ...saved, direction, auto: auto >= AUTO_MIN && auto <= AUTO_MAX ? auto : DEFAULTS.auto };
+  } catch { return DEFAULTS; }
 };
 
 const SWIPE = 50;
@@ -39,6 +50,7 @@ export const MangaReaderPage = () => {
   const [ui, setUi] = React.useState(true);
   const [panel, setPanel] = React.useState(false);
   const [fullscreen, setFullscreen] = React.useState(false);
+  const [playing, setPlaying] = React.useState(false);        // lectura automatica
 
   const scroller = React.useRef(null);
   const hideTimer = React.useRef(null);
@@ -86,8 +98,7 @@ export const MangaReaderPage = () => {
   }, [malId]);
 
   const pages = React.useMemo(() => chapter?.pages ?? [], [chapter]);
-  const direction = prefs.direction === 'auto' ? (chapter?.manga?.readingDirection ?? 'rtl') : prefs.direction;
-  const rtl = direction === 'rtl';
+  const rtl = prefs.direction === 'rtl';
 
   const update = (change) => setPrefs((prev) => {
     const next = { ...prev, ...change };
@@ -113,6 +124,16 @@ export const MangaReaderPage = () => {
     if (index > 0) { setIndex(index - 1); return; }
     toChapter(chapter?.previous, true);
   }, [ended, index, chapter, toChapter]);
+
+  // Lectura automatica: pasa de pagina cada `prefs.auto` segundos (cualquier cambio de pagina reinicia la cuenta)
+  // y se detiene sola al terminar el capitulo.
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (ended || gate || !pages.length) { setPlaying(false); return undefined; }
+
+    const timer = setTimeout(next, prefs.auto * 1000);
+    return () => clearTimeout(timer);
+  }, [playing, ended, gate, pages.length, index, prefs.auto, next]);
 
   // Cada pagina nueva arranca arriba (en modo "a lo ancho" la pagina es mas alta que la pantalla).
   React.useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [index, chapter]);
@@ -148,6 +169,7 @@ export const MangaReaderPage = () => {
       else if (event.key === back || event.key === 'PageUp' || (event.key === ' ' && event.shiftKey) || event.key === 'Backspace') { event.preventDefault(); previous(); }
       else if (event.key === 'Home') { setEnded(false); setIndex(0); }
       else if (event.key === 'End') { setEnded(false); setIndex(Math.max(pages.length - 1, 0)); }
+      else if (event.key.toLowerCase() === 'p') setPlaying((prev) => !prev);
       else if (event.key.toLowerCase() === 'f') toggleFullscreen();
       else if (event.key.toLowerCase() === 'm') setUi((prev) => !prev);
     };
@@ -304,7 +326,7 @@ export const MangaReaderPage = () => {
         <div data-chrome className="glass absolute right-3 top-16 z-20 flex w-64 flex-col gap-4 p-4 text-sm sm:right-5">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">Sentido de lectura</legend>
-            {[{ value: 'auto', label: `Automático (${DIRECTIONS[chapter.manga.readingDirection]})` }, { value: 'rtl', label: DIRECTIONS.rtl }, { value: 'ltr', label: DIRECTIONS.ltr }].map((option) => (
+            {[{ value: 'ltr', label: DIRECTIONS.ltr }, { value: 'rtl', label: DIRECTIONS.rtl }].map((option) => (
               <label key={option.value} className="flex cursor-pointer items-center gap-2">
                 <input type="radio" name="direction" checked={prefs.direction === option.value} onChange={() => update({ direction: option.value })} className="accent-accent" />
                 {option.label}
@@ -322,8 +344,21 @@ export const MangaReaderPage = () => {
             ))}
           </fieldset>
 
+          <label className="flex flex-col gap-2">
+            <span className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
+              Lectura automática
+              <span className="tnum text-white">{prefs.auto} s</span>
+            </span>
+            <input
+              type="range" aria-label="Segundos por página" min={AUTO_MIN} max={AUTO_MAX} step={1}
+              value={prefs.auto} onChange={(event) => update({ auto: Number(event.target.value) })}
+              className="h-1 cursor-pointer accent-accent"
+            />
+            <span className="text-xs text-white/60">Tiempo que tarda en pasar de página al pulsar play.</span>
+          </label>
+
           <p className="font-mono text-[10px] uppercase leading-relaxed tracking-wider text-white/50">
-            Flechas o clic en los lados para pasar · F pantalla completa · M ocultar barras
+            Flechas o clic en los lados para pasar · P play/pausa · F pantalla completa · M ocultar barras
           </p>
         </div>
       )}
@@ -333,6 +368,15 @@ export const MangaReaderPage = () => {
         data-chrome
         className={clsx('absolute inset-x-0 bottom-0 z-10 flex items-center gap-3 bg-linear-to-t from-black/85 to-transparent px-4 pb-4 pt-10 transition-opacity duration-300 sm:px-6', ui ? 'opacity-100' : 'pointer-events-none opacity-0')}
       >
+        <button
+          type="button" aria-label={playing ? 'Pausar la lectura automática' : 'Lectura automática'} aria-pressed={playing}
+          title={`${playing ? 'Pausar' : 'Lectura automática'} (P) · ${prefs.auto} s por página`}
+          onClick={() => setPlaying((prev) => !prev)}
+          className={clsx('grid size-10 shrink-0 cursor-pointer place-items-center transition-colors hover:bg-white/15', playing && 'text-accent-text')}
+        >
+          <Icon name={playing ? 'pause' : 'play'} className="size-5" />
+        </button>
+
         <span className="w-16 shrink-0 font-mono text-xs tnum">{index + 1} / {total}</span>
 
         <input

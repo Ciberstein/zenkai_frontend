@@ -71,7 +71,9 @@ export const Select = ({
             anchor="bottom start"
             transition
             className={clsx(
- 'z-50 mt-1.5 max-h-64 w-(--button-width) overflow-auto p-1.5',
+ // Headless UI fija max-height en linea (min(var(--anchor-max-height, 100vh), ...)), que pisa a max-h-64:
+ // el tope se da con esa variable.
+ '[--anchor-max-height:16rem] z-50 mt-1.5 w-(--button-width) overflow-auto p-1.5',
  'border border-line bg-surface shadow-xl shadow-black/40',
  'origin-top transition duration-150 ease-out',
  'data-closed:scale-95 data-closed:opacity-0',
