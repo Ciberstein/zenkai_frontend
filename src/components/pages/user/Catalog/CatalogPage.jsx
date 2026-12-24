@@ -46,6 +46,15 @@ export const CatalogPage = ({ adult = false }) => {
   const [query, setQuery] = React.useState(filters.q);
   const debounced = useDebounce(query);
 
+  // La barra de arriba busca navegando a esta misma pantalla con `?q=`: se aplica aunque ya estuvieras en ella.
+  const urlQuery = params.get('q') ?? '';
+
+  React.useEffect(() => {
+    if (urlQuery === filters.q) return;
+    setFilters((prev) => ({ ...prev, q: urlQuery, page: 1 }));
+    setQuery(urlQuery);
+  }, [urlQuery]);
+
   React.useEffect(() => {
     if (!searchable || debounced.trim() === filters.q) return;
     setFilters((prev) => ({ ...prev, q: debounced.trim(), page: 1 }));

@@ -2,6 +2,7 @@ import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Icon from './Icon'
+import useAdultSite from '../../../hooks/useAdultSite'
 import clsx from 'clsx'
 
 // ─── SearchBar ────────────────────────────────────────────────────────────────
@@ -15,6 +16,7 @@ const SearchBar = ({ className = '' }) => {
   const input = React.useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const adult = useAdultSite();
   const { t } = useTranslation();
 
   React.useEffect(() => {
@@ -44,6 +46,14 @@ const SearchBar = ({ className = '' }) => {
   const onSubmit = (event) => {
     event.preventDefault();
     if (!query.trim()) return;
+
+    // En la seccion +18 se busca solo en lo +18 (el catalogo normal nunca lo incluye), manteniendo anime o manga.
+    if (adult) {
+      const kind = new URLSearchParams(location.search).get('kind');
+      navigate(`/adult?q=${encodeURIComponent(query.trim())}${kind ? `&kind=${kind}` : ''}`);
+      return;
+    }
+
     navigate(`/search?q=${encodeURIComponent(query.trim())}`);
   };
 
