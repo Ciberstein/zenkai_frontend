@@ -190,10 +190,28 @@ const useCast = ({ video, mediaKey, source, isHls, episodeId, subtitles, audio, 
 
     video.current?.pause();
 
-    const failure = await session.loadMedia(request);
+    // El SDK rechaza la promesa (no la resuelve con el codigo) cuando la sesion con la TV ya no vale
+    // ("session_error"): una sesion vieja que se retoma, o un Chromecast que se desconecto. Sin captura la
+    // transmision se quedaba en el icono sin decir nada.
+    let failure = null;
+
+    try {
+      failure = await session.loadMedia(request);
+    } catch (reason) {
+      failure = reason ?? 'load_media_failed';
+    }
 
     if (failure) {
-      setError('No se pudo transmitir este video a la TV.');
+      if (failure === 'session_error') {
+        // Se cierra la sesion rota para que el siguiente intento empiece limpio.
+        try { window.cast.framework.CastContext.getInstance().endCurrentSession(true); } catch { /* ya cerrada */ }
+        setCasting(false);
+        setError('Se perdió la conexión con la TV. Vuelve a pulsar transmitir.');
+      } else {
+        setError('No se pudo transmitir este video a la TV.');
+      }
+
+      video.current?.play().catch(() => {});
       return;
     }
 
