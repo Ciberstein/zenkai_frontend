@@ -8,7 +8,7 @@ import { Input, PosterGridSkeleton } from '../../../material'
 import useDebounce from '../../../../../hooks/useDebounce'
 import Pager from '../../../shared/Pager'
 import PageHeader from '../../../shared/PageHeader'
-import KindSelect, { useKind } from '../../../shared/KindSelect'
+import { useKind } from '../../../shared/KindSelect'
 import MangaCard from '../../../shared/MangaCard'
 import NoData from '../../../shared/NoData'
 import ResumeShelf from '../Manga/partials/ResumeShelf'
@@ -117,9 +117,7 @@ export const CatalogPage = ({ adult = false }) => {
           : (adult ? 'Biblioteca +18' : null)}
         title={adult ? 'Solo adultos' : t('Catalog')}
         description={adult ? 'Contenido explícito, en un sitio aparte del catálogo normal.' : null}
-      >
-        <KindSelect value={kind} onChange={changeKind} />
-      </PageHeader>
+      />
 
       {manga && !adult && <ResumeShelf />}
 
@@ -136,7 +134,7 @@ export const CatalogPage = ({ adult = false }) => {
         />
       )}
 
-      <Filters value={filters} onChange={setFilters} kind={kind} genres={manga ? genres : undefined} />
+      <Filters value={filters} onChange={setFilters} kind={kind} onKind={changeKind} genres={manga ? genres : undefined} />
 
       <div ref={top} className="scroll-mt-[calc(var(--nav-h)+1rem)]">
         {manga ? (
