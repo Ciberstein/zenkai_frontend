@@ -121,11 +121,12 @@ export const CatalogPage = ({ adult = false }) => {
 
       {manga && !adult && <ResumeShelf />}
 
+      {/* En +18 la barra de arriba ya busca aqui; esta solo queda en el movil, donde esa barra no se muestra. */}
       {searchable && (
         <Input
           full
           size="lg"
-          className="focus-within:border-line!"
+          className={clsx('focus-within:border-line!', adult && 'md:hidden')}
           name="q"
           type="search"
           placeholder={adult ? 'Buscar en +18…' : 'Buscar manga por título o autor…'}
