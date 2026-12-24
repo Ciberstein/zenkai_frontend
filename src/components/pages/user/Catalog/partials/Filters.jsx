@@ -2,6 +2,7 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Select } from '../../../../material'
+import { KINDS } from '../../../../shared/KindSelect'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -27,7 +28,8 @@ const ORDER = [
 
 // ─── Filters ──────────────────────────────────────────────────────────────────
 
-const Filters = ({ value, onChange, kind = 'anime', genres: own }) => {
+// `onKind` es el cambio entre anime y manga: forma parte de los filtros y va el primero.
+const Filters = ({ value, onChange, kind = 'anime', onKind, genres: own }) => {
 
   const animeGenres = useSelector(state => state.genres);
   const genres = own ?? animeGenres;
@@ -37,7 +39,9 @@ const Filters = ({ value, onChange, kind = 'anime', genres: own }) => {
   const set = (key) => (next) => onChange({ ...value, [key]: next, page: 1 });
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-3 ${onKind ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
+      {onKind && <Select full label="Contenido" value={kind} onChange={onKind} data={KINDS} />}
+
       <Select
         full
         label={t('Genres')}
