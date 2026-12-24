@@ -3,17 +3,17 @@ import { useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { catalogThunk } from '../../../../store/slices/catalog.slice'
-import { Input, PosterGridSkeleton } from '../../../material'
-import useDebounce from '../../../../../hooks/useDebounce'
+import { PosterGridSkeleton } from '../../../material'
 import PageHeader from '../../../shared/PageHeader'
+import NoData from '../../../shared/NoData'
 import Grid from '../Catalog/partials/Grid'
 
+// La unica barra de busqueda es la de la navbar: esta pantalla solo muestra los resultados de `?q=`.
 export const SearchPage = () => {
 
-  const [params, setParams] = useSearchParams();
-  const [query, setQuery] = React.useState(params.get('q') ?? '');
+  const [params] = useSearchParams();
+  const q = (params.get('q') ?? '').trim();
 
-  const debounced = useDebounce(query);
   const dispatch = useDispatch();
   const { t } = useTranslation();
 
@@ -21,28 +21,16 @@ export const SearchPage = () => {
   const loader = useSelector(state => state.loader);
 
   React.useEffect(() => {
-    if (!debounced.trim()) return;
-    setParams({ q: debounced }, { replace: true });
-    dispatch(catalogThunk({ q: debounced, limit: 24 }));
-  }, [debounced]);
+    if (q) dispatch(catalogThunk({ q, limit: 24 }));
+  }, [q]);
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={t('Search')} description="Busca por título en español, inglés o japonés." />
+      <PageHeader title={t('Search')} description={q ? `Resultados para “${q}”.` : 'Busca por título en español, inglés o japonés.'} />
 
-      <Input
-        full
-        autoFocus
-        size="lg"
-        className="focus-within:border-line!"
-        name="q"
-        type="search"
-        placeholder="Escribe un título…"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-
-      {debounced.trim() && (
+      {!q ? (
+        <NoData message="Escribe un título en la barra de búsqueda de arriba" />
+      ) : (
         !catalog.data.length && !loader
           ? <PosterGridSkeleton count={6} />
           : <Grid items={catalog.data} />

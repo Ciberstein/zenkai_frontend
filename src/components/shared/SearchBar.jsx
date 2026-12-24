@@ -37,11 +37,16 @@ const SearchBar = ({ className = '' }) => {
     if (open) input.current?.focus();
   }, [open]);
 
-  // Al cambiar de pantalla la barra vuelve a su estado de reposo.
+  // Al cambiar de pantalla la barra vuelve a su estado de reposo, salvo en las que muestran resultados
+  // (busqueda, catalogo y +18): ahi se queda abierta con lo que se busco.
+  const shown = ['/search', '/catalog', '/adult'].includes(location.pathname)
+    ? (new URLSearchParams(location.search).get('q') ?? '')
+    : '';
+
   React.useEffect(() => {
-    setOpen(false);
-    setQuery('');
-  }, [location.pathname]);
+    setQuery(shown);
+    setOpen(Boolean(shown));
+  }, [location.pathname, shown]);
 
   const onSubmit = (event) => {
     event.preventDefault();

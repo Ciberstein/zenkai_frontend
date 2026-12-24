@@ -117,8 +117,8 @@ const User = ({ auth }) => {
           </ul>
 
           <div className="ml-auto flex items-center gap-1">
-            {/* En el movil se muestra donde la busqueda vive en la pantalla (catalogo y +18); en el resto, el menu lleva a /search. */}
-            <SearchBar className={adult || pathname === '/catalog' ? 'flex' : 'hidden md:flex'} />
+            {/* En el movil se muestra donde la busqueda vive en la pantalla (catalogo, busqueda y +18); en el resto, el menu lleva a /search. */}
+            <SearchBar className={adult || pathname === '/catalog' || pathname === '/search' ? 'flex' : 'hidden md:flex'} />
 
             <button
               type="button"
