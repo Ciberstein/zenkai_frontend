@@ -4,8 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { catalogThunk } from '../../../../store/slices/catalog.slice'
 import manga_service from '../../../../services/manga.services'
-import { Input, PosterGridSkeleton } from '../../../material'
-import useDebounce from '../../../../../hooks/useDebounce'
+import { PosterGridSkeleton } from '../../../material'
 import Pager from '../../../shared/Pager'
 import PageHeader from '../../../shared/PageHeader'
 import { useKind } from '../../../shared/KindSelect'
@@ -41,24 +40,15 @@ export const CatalogPage = ({ adult = false }) => {
     page: Math.max(1, Number(params.get('page')) || 1),
   }));
 
-  // El buscador del anime normal es la pagina /search; el de manga y el de +18 estan aqui.
-  const searchable = adult || manga;
-  const [query, setQuery] = React.useState(filters.q);
-  const debounced = useDebounce(query);
+  // La unica barra de busqueda es la de la navbar: busca navegando a esta misma pantalla con `?q=`,
+  // que se aplica aunque ya estuvieras en ella.
 
-  // La barra de arriba busca navegando a esta misma pantalla con `?q=`: se aplica aunque ya estuvieras en ella.
   const urlQuery = params.get('q') ?? '';
 
   React.useEffect(() => {
     if (urlQuery === filters.q) return;
     setFilters((prev) => ({ ...prev, q: urlQuery, page: 1 }));
-    setQuery(urlQuery);
   }, [urlQuery]);
-
-  React.useEffect(() => {
-    if (!searchable || debounced.trim() === filters.q) return;
-    setFilters((prev) => ({ ...prev, q: debounced.trim(), page: 1 }));
-  }, [debounced]);
 
   const [genres, setGenres] = React.useState([]);
   const [result, setResult] = React.useState({ data: [], pagination: null, loading: true, error: null });
@@ -94,7 +84,6 @@ export const CatalogPage = ({ adult = false }) => {
   // Los tipos, estados y generos de uno no valen para el otro: al cambiar se parte de cero.
   const changeKind = (value) => {
     setFilters(EMPTY);
-    setQuery('');
     setKind(value);
   };
 
@@ -122,19 +111,6 @@ export const CatalogPage = ({ adult = false }) => {
       {manga && !adult && <ResumeShelf />}
 
       {/* En +18 la barra de arriba ya busca aqui; esta solo queda en el movil, donde esa barra no se muestra. */}
-      {searchable && (
-        <Input
-          full
-          size="lg"
-          className={clsx('focus-within:border-line!', adult && 'md:hidden')}
-          name="q"
-          type="search"
-          placeholder={adult ? 'Buscar en +18…' : 'Buscar manga por título o autor…'}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      )}
-
       <Filters value={filters} onChange={setFilters} kind={kind} onKind={changeKind} genres={manga ? genres : undefined} />
 
       <div ref={top} className="scroll-mt-[calc(var(--nav-h)+1rem)]">

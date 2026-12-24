@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import useAdultSite from '../../../hooks/useAdultSite'
 import useAdultAccess from '../../../hooks/useAdultAccess'
 import useProfileSwitch from '../../../hooks/useProfileSwitch'
@@ -62,6 +62,7 @@ const User = ({ auth }) => {
 
   const name = config?.['project_name'] ?? 'Zenkai';
   const adult = useAdultSite();
+  const { pathname } = useLocation();
   const access = useAdultAccess();
   const { choose, dialog } = useProfileSwitch();
 
@@ -116,7 +117,8 @@ const User = ({ auth }) => {
           </ul>
 
           <div className="ml-auto flex items-center gap-1">
-            <SearchBar className="hidden md:flex" />
+            {/* En el movil se muestra donde la busqueda vive en la pantalla (catalogo y +18); en el resto, el menu lleva a /search. */}
+            <SearchBar className={adult || pathname === '/catalog' ? 'flex' : 'hidden md:flex'} />
 
             <button
               type="button"

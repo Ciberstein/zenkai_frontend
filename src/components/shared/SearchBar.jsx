@@ -47,14 +47,22 @@ const SearchBar = ({ className = '' }) => {
     event.preventDefault();
     if (!query.trim()) return;
 
-    // En la seccion +18 se busca solo en lo +18 (el catalogo normal nunca lo incluye), manteniendo anime o manga.
+    const q = encodeURIComponent(query.trim());
+    const kind = new URLSearchParams(location.search).get('kind');
+
+    // En el catalogo (anime, manga o +18) se busca ahi mismo: es la unica barra de busqueda y respeta lo que
+    // estas viendo. Lo +18 nunca se mezcla con lo normal, asi que desde su seccion solo se busca en ella.
     if (adult) {
-      const kind = new URLSearchParams(location.search).get('kind');
-      navigate(`/adult?q=${encodeURIComponent(query.trim())}${kind ? `&kind=${kind}` : ''}`);
+      navigate(`/adult?q=${q}${kind ? `&kind=${kind}` : ''}`);
       return;
     }
 
-    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+    if (location.pathname === '/catalog') {
+      navigate(`/catalog?q=${q}${kind === 'manga' ? '&kind=manga' : ''}`);
+      return;
+    }
+
+    navigate(`/search?q=${q}`);
   };
 
   return (
