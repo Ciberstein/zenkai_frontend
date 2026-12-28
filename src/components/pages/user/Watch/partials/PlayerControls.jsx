@@ -1,12 +1,13 @@
 import React from 'react'
 import clsx from 'clsx'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import Icon from '../../../../shared/Icon'
 import PlayerTopBar from './PlayerTopBar'
 import ShortcutsGuide from './ShortcutsGuide'
 import { isIOS, isIPhone, isStandalone } from '../../../../../utils/install'
 import { isTV, remoteKey } from '../../../../../utils/tv'
-import { captionCss, formatTime, readCaptionStyle, readPrefs, savePref, sourceLabel } from '../../../../../utils/player.util'
+import { captionCss, enterNativeFullscreen, formatTime, readCaptionStyle, readPrefs, savePref, sourceLabel } from '../../../../../utils/player.util'
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
@@ -99,6 +100,7 @@ const PlayerControls = ({
   remote = false,   // suena en la TV: el volumen es el de la TV y no se maneja desde aqui
 }) => {
 
+  const { t } = useTranslation();
   const [playing, setPlaying] = React.useState(false);
   const [waiting, setWaiting] = React.useState(true);
   const [ended, setEnded] = React.useState(false);
@@ -409,11 +411,12 @@ const PlayerControls = ({
   const stage = () => wrapper.current?.closest('[data-player-stage]');
   const [turned, setTurned] = React.useState(false);
 
-  // iPhone: ni el reproductor nativo (se pierden los controles propios) ni el giro por CSS (iOS deja
-  // la barra de estado, porque el telefono sigue en vertical). El marco ya ocupa toda la pantalla, y al
-  // girar el telefono de verdad iOS oculta la barra solo. "Pantalla completa" aqui es ese modo: se
-  // pide girar el telefono y los controles de siempre siguen ahi. Vive en el marco (data-immersive)
-  // para sobrevivir al cambio de episodio, que vuelve a montar los controles.
+  // En el navegador del iPhone, iOS puede ocultar las barras con su reproductor.
+  // La app instalada y quienes prefieren el salto manual conservan la interfaz de Zenkai.
+  const iphoneBrowser = isIPhone() && !isStandalone() && !remote;
+  const [iphoneFullscreen, setIphoneFullscreen] = React.useState(() =>
+    readPrefs().iphoneFullscreen === 'zenkai' ? 'zenkai' : 'native');
+  // El modo inmersivo vive en el marco para sobrevivir al cambio de episodio.
   const [immersive, setImmersiveState] = React.useState(false);
   const [portrait, setPortrait] = React.useState(() => window.matchMedia('(orientation: portrait)').matches);
 
@@ -464,20 +467,21 @@ const PlayerControls = ({
     const touch = window.matchMedia('(pointer: coarse)').matches;
 
     if (turned) return setTurn(false);
-    if (touch && isIPhone()) return setImmersive(!immersive);
+    if (immersive) return setImmersive(false);
 
     if (document.fullscreenElement || document.webkitFullscreenElement) {
       Promise.resolve((document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document)).catch(() => {});
-    } else if (touch && isIOS() && !isStandalone() && video.current?.webkitEnterFullscreen) {
-      // iPhone en el navegador (se prueba antes que la API estandar: algunos iOS la exponen pero
-      // dejan las barras): Apple solo deja pantalla completa real con el reproductor nativo
-      // (sin barras y gira solo, con sus controles). Como el subtitulo propio es HTML, se pasa a la pista nativa.
-      const node = video.current;
-      const shown = [...node.textTracks].filter((t) => t.id.startsWith('zk-') && t.mode === 'hidden');
-      shown.forEach((t) => { t.mode = 'showing'; });
-      node.addEventListener('webkitendfullscreen', () => shown.forEach((t) => { t.mode = 'hidden'; }), { once: true });
-      node.webkitEnterFullscreen();
-    } else if (el?.requestFullscreen) {
+      return;
+    }
+
+    if (isIPhone()) {
+      if (iphoneBrowser && iphoneFullscreen === 'native' && enterNativeFullscreen(video.current)) return;
+      return setImmersive(true);
+    }
+
+    if (touch && isIOS() && !isStandalone() && enterNativeFullscreen(video.current)) return;
+
+    if (el?.requestFullscreen) {
       el.requestFullscreen()
         .then(() => {
           // Movil: horizontal automatico; si no se puede bloquear, se gira con CSS.
@@ -1022,6 +1026,21 @@ const PlayerControls = ({
 
               {menu === 'settings' && (
                 <>
+                  {iphoneBrowser && (
+                    <Section
+                      title={t('Fullscreen')}
+                      items={[
+                        { key: 'native', label: t('iOS controls (no browser bars)') },
+                        { key: 'zenkai', label: t('Zenkai controls (Skip intro)') },
+                      ]}
+                      value={iphoneFullscreen}
+                      onSelect={(mode) => {
+                        setIphoneFullscreen(mode);
+                        savePref('iphoneFullscreen', mode);
+                        setMenu(null);
+                      }}
+                    />
+                  )}
                   <Section
                     title="Servidor"
                     items={sources.length > 1 ? sources.map((item) => ({ key: String(item.id), label: sourceLabel(item) })) : []}
