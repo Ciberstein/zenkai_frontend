@@ -4,6 +4,34 @@
 
 const PREFS_KEY = 'zk_player_prefs';
 
+// WebKit muestra solo el video en pantalla completa. Le cedemos los .vtt de
+// Zenkai mientras dure y recuperamos la seleccion original al volver a la pagina.
+export const enterNativeFullscreen = (video) => {
+  if (!video?.webkitEnterFullscreen || video.webkitSupportsFullscreen === false) return false;
+
+  const tracks = [...video.textTracks]
+    .filter((track) => track.id.startsWith('zk-'))
+    .map((track) => ({ track, mode: track.mode }));
+  const restore = () => {
+    video.removeEventListener('webkitendfullscreen', restore);
+    video.removeEventListener('emptied', restore);
+    for (const { track, mode } of tracks) track.mode = mode;
+  };
+
+  video.addEventListener('webkitendfullscreen', restore);
+  video.addEventListener('emptied', restore);
+  try {
+    for (const { track, mode } of tracks) {
+      if (mode === 'hidden') track.mode = 'showing';
+    }
+    video.webkitEnterFullscreen();
+    return true;
+  } catch {
+    restore();
+    return false;
+  }
+};
+
 // Lo que el usuario eligio la ultima vez (idioma de audio y de subtitulos, volumen):
 // pasar de episodio no deberia obligarle a repetirlo.
 export const readPrefs = () => {

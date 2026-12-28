@@ -97,6 +97,12 @@ the X).
 - **Mouse:** click pauses, double click toggles fullscreen.
 - **Touch:** a tap shows or hides the controls, a double tap on the left or right
   side skips 10 s.
+- **iPhone:** in a browser, fullscreen opens the native iOS player by default.
+  It hides browser bars and uses native controls and subtitles. To keep the manual
+  **Skip intro** button, choose **Settings → Fullscreen → Zenkai**. This preference
+  is saved on the device and leaves automatic skipping unchanged. Zenkai mode
+  fills the page, so browser bars may remain visible. The installed web app and
+  browsers that cannot open native fullscreen also use Zenkai mode.
 - **Keyboard:** `space`/`k` play-pause, `j`/`l` ∓10 s, `←`/`→` ∓5 s, `↑`/`↓` volume,
   `m` mute, `f` fullscreen, `c` subtitles on/off, `n`/`p` next/previous episode,
   `0`–`9` jump to 0–90 %.
