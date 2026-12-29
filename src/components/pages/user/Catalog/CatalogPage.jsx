@@ -7,7 +7,6 @@ import manga_service from '../../../../services/manga.services'
 import { PosterGridSkeleton } from '../../../material'
 import Pager from '../../../shared/Pager'
 import PageHeader from '../../../shared/PageHeader'
-import { useKind } from '../../../shared/KindSelect'
 import MangaCard from '../../../shared/MangaCard'
 import NoData from '../../../shared/NoData'
 import ResumeShelf from '../Manga/partials/ResumeShelf'
@@ -22,7 +21,17 @@ const EMPTY = { q: '', genres: '', type: '', status: '', order_by: 'popularity',
 export const CatalogPage = ({ adult = false }) => {
 
   const [params, setParams] = useSearchParams();
-  const [kind, setKind] = useKind();
+
+  // El tipo vive en el estado y se copia a la URL junto con los filtros (en el efecto de abajo). Con dos
+  // escrituras separadas en la URL, React Router (que la cambia en una transicion) dejaba que el reinicio de
+  // filtros se pintara antes y la volviera a escribir sin `kind`: el primer clic no cambiaba nada.
+  const urlKind = params.get('kind') === 'manga' ? 'manga' : 'anime';
+  const [kind, setKind] = React.useState(urlKind);
+
+  // Un enlace a esta misma pantalla con otro `?kind=` (la navbar, el boton atras) si cambia el tipo.
+  React.useEffect(() => {
+    if (urlKind !== kind) setKind(urlKind);
+  }, [urlKind]);
   const manga = kind === 'manga';
   const dispatch = useDispatch();
   const { t } = useTranslation();
