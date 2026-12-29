@@ -109,6 +109,7 @@ const Player = ({
   const video = React.useRef(null);
   const hls = React.useRef(null);
   const lastReport = React.useRef(0);
+  const playedEpisode = React.useRef(null);
 
   const [failed, setFailed] = React.useState(false);
   // Los subtitulos piden el video en modo CORS; si el servidor del mp4 no lo
@@ -204,10 +205,22 @@ const Player = ({
 
     return player_service.progress({
       episodeId: episode.id,
+      played: playedEpisode.current === episode.id,
       progress: time,
       duration: node.duration,
     });
   }, [auth, episode?.id, cast.timeRef]);
+
+  // Una TV pausada sigue enviando posiciones. No debe volver a mostrar un
+  // anime que se quitó desde otro dispositivo después de esa pausa.
+  React.useEffect(() => {
+    if (!cast.remoteControl) return;
+    if (cast.remote.state === 'PLAYING') playedEpisode.current = episode?.id;
+    if (cast.remote.state === 'PAUSED') {
+      if (playedEpisode.current === episode?.id) report();
+      playedEpisode.current = null;
+    }
+  }, [cast.remoteControl, cast.remote.state, episode?.id, report]);
 
   // Sin timeupdate local, la posicion remota se reporta por reloj.
   React.useEffect(() => {
@@ -491,8 +504,12 @@ const Player = ({
         autoPlay={!party?.active && !cast.casting}
         playsInline
         onLoadedMetadata={onLoadedMetadata}
+        onPlaying={() => { playedEpisode.current = episode.id; }}
         onTimeUpdate={onTimeUpdate}
-        onPause={report}
+        onPause={() => {
+          report();
+          if (!cast.remoteControl) playedEpisode.current = null;
+        }}
         onEnded={async () => { await report(); onEnded?.(); }}
         className="size-full bg-black object-contain"
       >
